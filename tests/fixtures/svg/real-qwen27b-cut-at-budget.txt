@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="50%" r="75%">
+      <stop offset="0%" stop-color="#C1EFFF"/>
+      <stop offset="100%" stop-color="#81C7E0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background Sky -->
+  <rect width="400" height="400" fill="url(#sky)"/>
+
+  <!-- Sun -->
+  <circle cx="340" cy="60" r="35" fill="#FFD700" stroke="#E6B800" stroke-width="3"/>
+
+  <!-- Clouds -->
+  <path d="M 40 80 Q 55 50 75 80 Q 95 60 110 80 Q 125 70 135 80 L 40 80" fill="#FFFFFF" stroke="#D0D0D0" stroke-width="3"/>
+  <path d="M 280 150 Q 295 120 315 150 Q 335 130 350 150 Q 365 140 375 150 L 280 150" fill="#FFFFFF" stroke="#D0D0D0" stroke-width="3"/>
+
+  <!-- Giraffe Body (Back) -->
+  <ellipse cx="150" cy="195" rx="32" ry="22" fill="#FDB827" stroke="#333333" stroke-width="3"/>
+
+  <!-- Balloon Envelope -->
+  <path d="M 200 30 C 265 30, 280 90, 255 150 L 245 180 L 155 180 L 145 150 C 120 90, 135 30, 200 30 Z" fill="#FF4500" stroke="#333333" stroke-width="3"/>
+
+  <!-- Balloon Stripes -->
+  <path d="M 200 30 L 200 180" fill="none" stroke="#FFD700" stroke-width="16"/>
+  <path d="M 200 30 C 255 65, 255 145, 232 180" fill="none" stroke="#FFD700" stroke-width="16"/>
+  <path d="M 200 30 C 145 65, 145 145, 168 180" fill="none" stroke="#FFD700" stroke-width="16"/>
+
+  <!-- Balloon Base Line -->
+  <line x1="145" y1="180" x2="255" y2="180" stroke="#333333" stroke-width="3"/>
+
+  <!-- Basket Ropes -->
+  <line x1="155" y1="180" x2="165" y2="220" stroke="#8B4513" stroke-width="4"/>
+  <line x1="245" y1="180" x2="235" y2="220" stroke="#8B4513" stroke-width="4"/>
+
+  <!-- Basket -->
+  <rect x="155" y="220" width="90" height="45" rx="

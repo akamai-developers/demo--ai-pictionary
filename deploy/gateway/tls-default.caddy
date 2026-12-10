@@ -1,0 +1,2 @@
+# Private mode, and a hostname. Nothing to add: the loopback port has no
+# certificate, and for a hostname Caddy gets one the usual way.

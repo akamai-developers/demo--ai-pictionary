@@ -1,0 +1,72 @@
+.booth-screen {
+  --paper-size: 47rem;
+  --strip-height: 3.5rem;
+  --strip-gap: 0.5rem;
+  --match-height: calc(2.75rem + var(--paper-size) + var(--strip-gap) + var(--strip-height));
+  --picker-offset: 0rem;
+  --match-offset: -3.5rem;
+  --phase-step: 4.25rem;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  width: 120rem;
+  height: 67.5rem;
+  padding: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  grid-template-rows: 3.5rem 6.5rem 43.5rem minmax(0, 1fr);
+  grid-template-areas: "header side" "title side" "stage side" "gallery side";
+  gap: 0.75rem 1.5rem;
+}
+
+.booth-header { grid-area: header; display: flex; align-items: center; gap: 1.25rem; min-width: 0; z-index: 2; }
+.booth-arena { display: contents; }
+.booth-arena[hidden], .booth-architecture[hidden] { display: none; }
+.booth-title { grid-area: title; min-width: 0; }
+.booth-stage { position: relative; grid-area: stage; z-index: 1; }
+.booth-gallery { grid-area: gallery; margin-top: 0.25rem; min-width: 0; }
+.booth-sidebar { grid-area: side; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.booth-standings { flex: 1; min-height: 0; }
+
+/* At TV size the two square papers share the centerline of the whole screen. */
+.booth-screen[data-layout="match"] {
+  --picker-offset: 3.5rem;
+  --match-offset: 0rem;
+  /* Wide enough for "Reveal": the rail ends at the screen's edge here, so no label may run past its bar. */
+  --phase-step: 5rem;
+  padding: 1rem 1.5rem;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 17rem;
+  grid-template-rows: 2.75rem 5rem var(--match-height) minmax(0, 1fr);
+  grid-template-areas: "header header header" "title title title" "stage stage stage" "gallery standings standings";
+  gap: 0.375rem 1.5rem;
+}
+
+.booth-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 22% 52%, rgb(117 22 75 / 0.28), transparent 49%),
+    radial-gradient(ellipse at 78% 52%, rgb(115 72 14 / 0.24), transparent 49%),
+    linear-gradient(180deg, rgb(6 14 29 / 0.55), rgb(5 9 17 / 0.9));
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.booth-screen[data-layout="match"]::before { opacity: 1; }
+.booth-screen[data-layout="match"] .booth-title { grid-column: 1 / -1; margin-inline: 17.75rem; }
+.booth-screen[data-layout="match"] .booth-sidebar { display: contents; }
+.booth-screen[data-layout="match"] .booth-standings { grid-area: standings; min-width: 0; }
+.booth-screen[data-layout="match"] .booth-gallery { margin: 0; }
+.booth-screen[data-layout="match"] :is(.booth-gallery, .booth-standings) { opacity: 0.62; transition: opacity 450ms ease; }
+.booth-screen[data-phase="reveal"] .booth-standings,
+.booth-screen[data-phase="gallery"] :is(.booth-gallery, .booth-standings) { opacity: 1; }
+
+.booth-screen[data-layout="architecture"] { grid-template-columns: 1fr; grid-template-rows: 3.5rem minmax(0, 1fr); grid-template-areas: "header" "architecture"; }
+.booth-architecture { grid-area: architecture; min-height: 0; overflow: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .booth-screen::before, .booth-screen[data-layout="match"] :is(.booth-gallery, .booth-standings) { transition: none; }
+}

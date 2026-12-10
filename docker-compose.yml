@@ -1,0 +1,109 @@
+# AI Pictionary's stack. The same file runs on your own machine (`make up`)
+# and on the Akamai Cloud node (`make deploy`).
+#
+# The gateway is the only service that publishes a port, and it binds
+# 127.0.0.1. The app is reachable only on the internal network. Public mode
+# swaps the gateway's port for 80 and 443: docker-compose.public.yml.
+#
+# Compose reads DEMO_API_KEY and the app's settings from .env. `make env`
+# writes the key. With no AKAMAI_API_KEY the app plays recorded matches.
+# Matches are kept in the ai-pictionary_data volume.
+
+name: ai-pictionary
+
+services:
+  gateway:
+    # Built here from deploy/caddy-build: Caddy 2.11.9 compiled with Go 1.27.5,
+    # from pinned images and checksummed modules. The first build compiles
+    # Caddy, so it is slower than pulling an image. After that Docker reuses
+    # it. The safety check compares the build files with the standard copy, so
+    # do not edit them.
+    build: ./deploy/caddy-build
+    pull_policy: build
+    image: localhost/akamai-demo-caddy:2.11.9-go1.27.5
+    restart: unless-stopped
+    # A ceiling on the access log: 30 MB. Docker keeps every line unless it is
+    # told a limit, and the gateway logs each request, refused ones included.
+    # In public mode anyone can send those, and they would fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      # The loopback address only. On your machine you open it directly. On
+      # the node, `make tunnel` forwards a laptop port to it over SSH.
+      - "127.0.0.1:${GATEWAY_PORT:-8443}:8443"
+    environment:
+      # No key, no start. The gateway also answers 401 to everything when the
+      # key is shorter than 32 characters.
+      DEMO_API_KEY: ${DEMO_API_KEY:?DEMO_API_KEY is not set. Run make env}
+      # Where the gateway sends a request that carried the key.
+      APP_UPSTREAM: app:3000
+    volumes:
+      - ./deploy/gateway:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    networks: [demo]
+
+  # The app. It publishes no port: the gateway reaches it by name on the
+  # internal network, and nothing else can.
+  app:
+    build: .
+    image: ai-pictionary
+    # A small init as PID 1 passes Ctrl+C and docker stop on to the server
+    # and reaps its child processes (the PNG renderer).
+    init: true
+    # Comes back after a crash or a reboot, until docker compose stop or down.
+    restart: unless-stopped
+    environment:
+      # The app's own settings, by name, from .env. It is not handed the
+      # whole file, so it never holds the gateway's access key. An empty
+      # value counts as unset, and the app uses its default.
+      AKAMAI_API_KEY: ${AKAMAI_API_KEY:-}
+      AKAMAI_BASE_URL: ${AKAMAI_BASE_URL:-}
+      VISION_MODEL_ID: ${VISION_MODEL_ID:-}
+      DEMO_MODE: ${DEMO_MODE:-}
+      EVENT_NAME: ${EVENT_NAME:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      BOOTH_AUTOPLAY: ${BOOTH_AUTOPLAY:-}
+      # Fixed inside the container.
+      PORT: "3000"
+      DATA_DIR: /data
+    volumes:
+      - data:/data
+    # The server needs nothing from the system: it listens on 3000 and writes
+    # to /data. So it gets a read-only filesystem, no capabilities, no way to
+    # gain any, and limits on memory, processes, and log size. If a drawing
+    # ever got the better of the renderer, this is what it would find.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      # node:22-slim has no curl, so node asks the health route itself.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+    networks: [demo]
+
+networks:
+  demo:
+
+volumes:
+  data:
+  caddy-data:
+  caddy-config:

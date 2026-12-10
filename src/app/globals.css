@@ -1,0 +1,368 @@
+/* Scan only src/ for class names. Scanning the repo root watches build output and logs too. */
+@import "tailwindcss" source("../");
+
+/*
+ * Design tokens. Brand colors mirror config/brand.ts (a unit test checks).
+ * Everything is sized in rem. The booth sets the root font size from the
+ * viewport, so one layout serves 1080p and 4K.
+ */
+@theme {
+  --color-bg: #070B14;
+  --color-surface: #0C1322;
+  --color-surface-2: #121C31;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+  --color-text: #EEF3FA;
+  --color-muted: #93A0B8;
+  --color-dim: #5E6B83;
+
+  --color-akamai-blue: #00A4EB;
+  --color-cyan: #00D1FF;
+  --color-navy: #002F6C;
+  --color-orange: #FF8B00;
+
+  --color-side-a: #FF2D95;
+  --color-side-b: #FFB320;
+
+  --color-paper: #F4F1EA;
+  --color-ink: #1B1F2A;
+
+  --color-live: #2BE38B;
+  --color-replay: #FF8B00;
+
+  --color-match: #2BE38B;
+  --color-miss: #FF4D6A;
+  --color-gold: #FFC83D;
+
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+
+@theme inline {
+  --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(0 209 255 / 0.35);
+  }
+}
+
+@layer components {
+  /* Numbers in telemetry never change width as they tick. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Condensed display cut of Instrument Sans for big headlines. */
+  .display-condensed {
+    font-stretch: 82%;
+  }
+}
+
+/*
+ * Background grid. One layer, one cell larger than the viewport, moved with
+ * transform only so it stays on the compositor at 4K.
+ */
+@keyframes grid-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-4rem, -4rem, 0);
+  }
+}
+
+.grid-drift {
+  animation: grid-drift 28s linear infinite;
+  will-change: transform;
+}
+
+/* A slow light sweep down the screen, like an old arcade monitor. */
+@keyframes scan-sweep {
+  0% {
+    transform: translate3d(0, -30vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 130vh, 0);
+  }
+}
+
+.scan-sweep {
+  animation: scan-sweep 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+/*
+ * Drawings. Model fonts are rewritten by the engine to one of two stacks
+ * (SVG_FONT in src/shared/svg-schema.ts); in the browser they map to the
+ * app's own fonts, the same faces the rasterizer uses for the PNG.
+ */
+.drawing[font-family^="Instrument Sans"],
+.drawing [font-family^="Instrument Sans"] {
+  font-family: var(--font-instrument), sans-serif;
+}
+
+.drawing[font-family^="JetBrains Mono"],
+.drawing [font-family^="JetBrains Mono"] {
+  font-family: var(--font-jetbrains), monospace;
+}
+
+/*
+ * A shape arrives: its outline draws on, its fill fades in behind it.
+ * --ink-len is the outline length, set when the shape mounts
+ * (src/components/booth/pen.ts). No fill-mode `forwards`: when the
+ * animation ends, the shape is exactly what the model wrote. The duration
+ * matches STROKE_MS in pen.ts.
+ */
+@keyframes ink-stroke {
+  from {
+    stroke-dasharray: var(--ink-len) var(--ink-len);
+    stroke-dashoffset: var(--ink-len);
+  }
+  to {
+    stroke-dasharray: var(--ink-len) var(--ink-len);
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ink-fill {
+  from {
+    fill-opacity: 0;
+  }
+}
+
+@keyframes ink-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ink-stroke {
+  animation:
+    ink-stroke 700ms cubic-bezier(0.33, 1, 0.68, 1) backwards,
+    ink-fill 450ms ease-out 200ms backwards;
+}
+
+.ink-fade {
+  animation: ink-fade 500ms ease-out backwards;
+}
+
+/* The pen tip on the newest stroke. Moved with transform by pen.ts. */
+.pen-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: -0.65rem 0 0 -0.65rem;
+  border-radius: 9999px;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+  will-change: transform, opacity;
+}
+
+/* A ring that grows and fades: a pen poised over the paper, a button asking to be tapped. */
+@keyframes ripple {
+  from {
+    transform: scale(0.3);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.ripple {
+  animation: ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+/* The judge's scan: a band of light down the drawing. The band is a quarter of the paper. */
+@keyframes judge-scan {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 400%, 0);
+  }
+}
+
+.judge-scan {
+  background: linear-gradient(to bottom, transparent, rgb(0 209 255 / 0.16) 65%, rgb(0 209 255 / 0.7) 97%, transparent);
+  animation: judge-scan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+/* The reasoning ticker: older lines fade out at the top. */
+.ticker-mask {
+  mask-image: linear-gradient(to bottom, transparent, #000 35%);
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 0.1em;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+/* The caret while the judge's guess types out. */
+.guess-caret {
+  animation: caret-blink 0.8s steps(1) infinite;
+}
+
+/* The tug-of-war knot: a ring that keeps pulsing, so the bar reads as live. */
+@keyframes knot-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.knot-wiggle {
+  border: 0.2rem solid #fff;
+  animation: knot-pulse 1.4s ease-out infinite;
+}
+
+/* The attract call to action bobs, a finger tapping the glass. */
+@keyframes tap-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(0, 0.35rem, 0) scale(0.94);
+  }
+  55% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.tap-bob {
+  animation: tap-bob 1.6s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+
+/* One gold glint across the winner plate. */
+@keyframes plate-sheen {
+  0%,
+  35% {
+    transform: translate3d(-160%, 0, 0) skewX(-20deg);
+  }
+  75%,
+  100% {
+    transform: translate3d(520%, 0, 0) skewX(-20deg);
+  }
+}
+
+.plate-sheen {
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 25%;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, rgb(255 200 61 / 0.28), transparent);
+  animation: plate-sheen 2.6s ease-in-out 0.9s 2 backwards;
+}
+
+/* While a tapped card's text flies into the headline (PromptFlight.tsx), the headline's own text waits under the copy. */
+[data-prompt-flight] [data-testid="prompt-text"] {
+  visibility: hidden;
+}
+
+/* The booth hides a mouse pointer that has been still for a few seconds (IdleCursor.tsx). */
+html[data-cursor="hidden"],
+html[data-cursor="hidden"] * {
+  cursor: none !important;
+}
+
+/* While the result is up, the winning drawing glows in the winner's color, slowly. Opacity only. */
+@keyframes winner-glow {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.winner-glow {
+  animation: winner-glow 2.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Did not finish: hazard stripes behind the card. */
+.dnf-stripes {
+  background: repeating-linear-gradient(-45deg, rgb(27 31 42 / 0.07) 0 1.25rem, transparent 1.25rem 2.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-drift,
+  .scan-sweep,
+  .pulse-soft,
+  .ink-stroke,
+  .ink-fade,
+  .ripple,
+  .judge-scan,
+  .caret,
+  .guess-caret,
+  .knot-wiggle,
+  .tap-bob,
+  .plate-sheen,
+  .winner-glow {
+    animation: none;
+  }
+}
+.match-countdown {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+}
+.countdown-clock { display: grid; min-width: 20rem; justify-items: center; }
+.countdown-clock > span { font-size: 2rem; font-weight: 600; color: var(--color-muted); }
+.countdown-clock strong { font-family: var(--font-mono), monospace; font-size: 19rem; line-height: 1; color: var(--color-text); animation: countdown-in 240ms ease-out; }
+.countdown-lane { width: 25%; display: flex; align-items: center; gap: 2rem; font-size: 3rem; font-weight: 700; }
+.countdown-lane::after { content: ""; height: 2px; flex: 1; background: currentColor; }
+.countdown-lane-a { color: var(--color-side-a); }
+.countdown-lane-b { color: var(--color-side-b); flex-direction: row-reverse; }
+@keyframes countdown-in { from { transform: scale(1.08); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .countdown-clock strong { animation: none; } }

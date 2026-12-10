@@ -1,0 +1,81 @@
+Here’s an SVG illustration of a pelican riding a bicycle, drawn in a bold and simple cartoon style.
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Background -->
+  <rect x="0" y="0" width="400" height="400" fill="#87CEEB"/>
+  <ellipse cx="200" cy="360" rx="180" ry="30" fill="#7CBA3F"/>
+  <circle cx="50" cy="50" r="35" fill="#FFF9C4" stroke="#FFD54F" stroke-width="3"/>
+  <circle cx="330" cy="70" r="25" fill="#FFF9C4" stroke="#FFD54F" stroke-width="3"/>
+
+  <!-- Bicycle back wheel -->
+  <circle cx="130" cy="300" r="38" fill="none" stroke="#333" stroke-width="5"/>
+  <circle cx="130" cy="300" r="6" fill="#333"/>
+  <line x1="130" y1="300" x2="130" y2="262" stroke="#333" stroke-width="3"/>
+  <line x1="130" y1="300" x2="130" y2="338" stroke="#333" stroke-width="3"/>
+  <line x1="130" y1="300" x2="92" y2="300" stroke="#333" stroke-width="3"/>
+  <line x1="130" y1="300" x2="168" y2="300" stroke="#333" stroke-width="3"/>
+
+  <!-- Bicycle front wheel -->
+  <circle cx="280" cy="300" r="38" fill="none" stroke="#333" stroke-width="5"/>
+  <circle cx="280" cy="300" r="6" fill="#333"/>
+  <line x1="280" y1="300" x2="280" y2="262" stroke="#333" stroke-width="3"/>
+  <line x1="280" y1="300" x2="280" y2="338" stroke="#333" stroke-width="3"/>
+  <line x1="280" y1="300" x2="242" y2="300" stroke="#333" stroke-width="3"/>
+  <line x1="280" y1="300" x2="318" y2="300" stroke="#333" stroke-width="3"/>
+
+  <!-- Bicycle frame -->
+  <polygon points="130,300 200,300 220,220 180,220" fill="none" stroke="#E63946" stroke-width="6"/>
+  <line x1="200" y1="300" x2="220" y2="220" stroke="#E63946" stroke-width="6"/>
+  <line x1="220" y1="220" x2="280" y2="300" stroke="#E63946" stroke-width="6"/>
+  <line x1="200" y1="300" x2="280" y2="300" stroke="#E63946" stroke-width="4"/>
+
+  <!-- Seat -->
+  <rect x="175" y="212" width="35" height="10" rx="4" fill="#333" stroke="#222" stroke-width="3"/>
+
+  <!-- Handlebars -->
+  <line x1="260" y1="220" x2="290" y2="210" stroke="#333" stroke-width="5"/>
+  <line x1="290" y1="210" x2="290" y2="195" stroke="#333" stroke-width="5"/>
+  <circle cx="280" cy="195" r="5" fill="#333"/>
+  <circle cx="300" cy="195" r="5" fill="#333"/>
+
+  <!-- Pedal crank -->
+  <circle cx="220" cy="280" r="12" fill="none" stroke="#333" stroke-width="4"/>
+  <line x1="210" y1="270" x2="230" y2="290" stroke="#333" stroke-width="5"/>
+  <rect x="200" y="265" width="16" height="6" rx="2" fill="#333"/>
+  <rect x="224" y="290" width="16" height="6" rx="2" fill="#333"/>
+
+  <!-- Pelican body -->
+  <ellipse cx="210" cy="180" rx="50" ry="40" fill="#FFE0B2" stroke="#333" stroke-width="4"/>
+
+  <!-- Pelican wing -->
+  <path d="M180,170 Q150,130 130,160 Q145,190 180,190" fill="#FFCC80" stroke="#333" stroke-width="4"/>
+
+  <!-- Pelican tail -->
+  <path d="M170,200 L140,190 L145,210 Z" fill="#FFE0B2" stroke="#333" stroke-width="4"/>
+
+  <!-- Pelican neck -->
+  <path d="M240,165 Q260,130 250,100 Q245,80 235,75" fill="#FFE0B2" stroke="#333" stroke-width="4"/>
+
+  <!-- Pelican head -->
+  <circle cx="235" cy="70" r="25" fill="#FFE0B2" stroke="#333" stroke-width="4"/>
+
+  <!-- Pelican eye -->
+  <circle cx="225" cy="65" r="6" fill="white" stroke="#333" stroke-width="3"/>
+  <circle cx="225" cy="65" r="3" fill="#333"/>
+
+  <!-- Pelican beak upper -->
+  <path d="M250,70 L310,65 L310,75 Z" fill="#FF8C00" stroke="#333" stroke-width="4"/>
+
+  <!-- Pelican pouch -->
+  <path d="M250,75 Q280,95 310,75" fill="#FFB74D" stroke="#333" stroke-width="3"/>
+
+  <!-- Pelican legs -->
+  <line x1="215" y1="215" x2="220" y2="280" stroke="#FFB74D" stroke-width="5"/>
+  <line x1="200" y1="220" x2="210" y2="275" stroke="#FFB74D" stroke-width="5"/>
+
+  <!-- Pelican feet on pedals -->
+  <path d="M210,275 L195,275 M210,275 L210,265 M210,275 L225,275" stroke="#FFB74D" stroke-width="4" fill="none"/>
+  <path d="M220,280 L205,280 M220,280 L220,270 M220,280 L235,280" stroke="#FFB74D" stroke-width="4" fill="none"/>
+</svg>
+```
+The image places the pelican prominently on a red bike with large black wheels, a clear frame, handlebars, and pedals. A bright sky, sun, and green ground keep the scene cheerful and readable, while the soft be

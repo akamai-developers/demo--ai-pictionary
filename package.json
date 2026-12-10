@@ -1,0 +1,58 @@
+{
+  "name": "ai-pictionary",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Two mystery models draw the same prompt as SVG. A vision model guesses. You pick the winner. A booth demo for Akamai Inference.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "shots": "tsx scripts/shots.ts",
+    "render:samples": "tsx scripts/render-samples.ts",
+    "render:replays": "tsx scripts/render-replays.ts",
+    "calibrate": "tsx scripts/calibrate.ts",
+    "calibrate:judge": "tsx scripts/calibrate-judge.ts",
+    "record": "tsx scripts/record.ts",
+    "smoke:live": "tsx scripts/smoke-live.ts",
+    "watch:arena": "tsx scripts/watch-arena.ts",
+    "offline": "tsx scripts/offline.ts",
+    "soak": "tsx --expose-gc scripts/soak.ts",
+    "soak:browser": "tsx scripts/soak-browser.ts",
+    "frames": "tsx scripts/frames.ts",
+    "media": "tsx scripts/media.ts"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "better-sqlite3": "^13.2.0",
+    "htmlparser2": "^12.0.0",
+    "lucide-react": "^1.79.0",
+    "motion": "^14.14.0",
+    "next": "16.4.6",
+    "openai": "^7.64.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/turbopack": "^4.3.5",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1"
+  }
+}

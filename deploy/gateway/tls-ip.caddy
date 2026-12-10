@@ -1,0 +1,7 @@
+# The node's own IP address as the site. Let's Encrypt issues a certificate
+# for an address only in its short-lived profile: six days, renewed by Caddy.
+tls {
+	issuer acme {
+		profile shortlived
+	}
+}

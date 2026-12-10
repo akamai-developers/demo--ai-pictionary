@@ -1,0 +1,238 @@
+# The gateway. The only listener in the stack, and the only place the key is
+# checked. Every other service stays on the internal Docker network and
+# publishes no port.
+#
+# This file is the same in every demo. Do not edit it. The audit compares it
+# with the copy in the akamai-cloud-demo skill. Point it at your app with
+# APP_UPSTREAM in docker-compose.yml.
+#
+# key.html, beside it, is the page a browser with no key gets, with a 401. It
+# is a standard file too. It says nothing about what it guards and carries
+# no comment, because every visitor can read its source. It loads nothing
+# from anywhere. It posts the key once to /_gate/login in an Authorization
+# header, and the gateway answers with an HttpOnly cookie, so no script on
+# that page or in the app can read the key afterwards.
+#
+# One file, two modes, chosen by the site address:
+#
+#   Private (default). CADDY_SITE is unset, so the site address is :8443.
+#   No hostname means plain HTTP and no certificate. docker-compose.yml binds
+#   that port to 127.0.0.1. On a laptop you open it directly. On the node you
+#   reach it with `make tunnel`. Nothing is reachable from the internet.
+#
+#   Public. docker-compose.public.yml sets CADDY_SITE to a hostname, or to
+#   the node's own IP address, and publishes 80 and 443. Caddy gets a
+#   certificate from Let's Encrypt, serves 443, and redirects 80 to it. For
+#   an address the certificate lasts six days and is renewed: tls-ip.caddy.
+#
+# Two ways to present the key, both checked here:
+#
+#   Authorization: Bearer KEY      API clients: curl, the OpenAI SDK, MCP.
+#   the demo_key cookie            Browsers. The key page sets it.
+#
+# The key in an address opens nothing. A link with the key in it is a copy of
+# the key that ends up in chats, in history and on slides, so there is no such
+# link. A request that holds the key and also carries it in its address, as
+# ?demo_key= or as the ?key= an older link used, has it cut out before the app
+# or a page can see it.
+#
+# With no key, or a key shorter than 32 characters, nothing matches and every
+# route but /livez answers 401.
+#
+# The key stops here. It is removed from the request before the app sees it,
+# and it never appears in a log.
+#
+# One limit, in private mode. A browser sends a cookie to every port on the
+# same host name, so while you are signed in, another program listening on
+# localhost would be sent this demo's cookie if you opened it in the same
+# browser. Use a profile or private session dedicated to the demo and close
+# it afterward. In public mode, give the demo its own hostname.
+{
+	admin off
+	# The firewall opens TCP only. Advertising HTTP/3 would send browsers to a
+	# UDP port it drops.
+	servers {
+		protocols h1 h2
+	}
+	# A browser sends no server name when the address is an IP. This says
+	# which certificate to use then. Nothing reads it in private mode.
+	default_sni {$CADDY_DEFAULT_SNI:localhost}
+	# Every log that is not the access log. Headers are deleted because the key
+	# travels in Authorization and Cookie. A key that someone puts in an address
+	# anyway is redacted, under the name an older link used as well.
+	log default {
+		output stderr
+		format filter {
+			wrap console
+			fields {
+				request>headers delete
+				request>uri query {
+					replace demo_key REDACTED
+					replace key REDACTED
+				}
+				resp_headers delete
+				request>tls delete
+			}
+		}
+	}
+}
+
+{$CADDY_SITE::8443} {
+	# default: no certificate on the loopback port, Caddy's usual one for a
+	# hostname. ip: a certificate for the node's own address. The two files
+	# are part of the standard, like this one.
+	import tls-{$CADDY_TLS_MODE:default}.caddy
+	# The access log: method, path, status, duration. Same filters as above.
+	log {
+		output stderr
+		format filter {
+			wrap console
+			fields {
+				request>headers delete
+				request>uri query {
+					replace demo_key REDACTED
+					replace key REDACTED
+				}
+				resp_headers delete
+				request>tls delete
+			}
+		}
+	}
+
+	# ---- who holds the key --------------------------------------------------
+	# The only three lines that let a request in. Each needs a key of 32
+	# characters or more, so an empty DEMO_API_KEY can never match an empty
+	# header or cookie.
+	@key_cookie `"{$DEMO_API_KEY}".size() >= 32 && {cookie.demo_key} == "{$DEMO_API_KEY}"`
+	@key_bearer `"{$DEMO_API_KEY}".size() >= 32 && {header.Authorization} == "Bearer {$DEMO_API_KEY}"`
+	@key_login `"{$DEMO_API_KEY}".size() >= 32 && {header.Authorization} == "Bearer {$DEMO_API_KEY}" && {method} == "POST" && {path} == "/_gate/login"`
+
+	@https protocol https
+	@livez path /livez
+
+	# What the three lines above decided, read back from one variable.
+	@is_login vars gate login
+	@is_authed vars gate cookie bearer
+	@is_bearer vars gate bearer
+	# A request that already holds the key and still carries it in the address:
+	# as ?demo_key=, or as ?key=, the name an older link used. Neither opens
+	# anything. These three only see to it that a key left there reaches
+	# neither the app nor a page. An app's own ?key= is not the demo's key, so
+	# it is left alone.
+	@addr_key {
+		vars gate cookie bearer
+		query demo_key=*
+	}
+	@addr_old_key {
+		vars gate cookie bearer
+		query key={$DEMO_API_KEY}
+	}
+	@addr_clean_page {
+		vars addr key
+		method GET
+	}
+	@addr_unsafe_page {
+		vars addr key
+		method GET
+		expression `{path}.startsWith("//") || {path}.contains("\\")`
+	}
+	# /_gate/ belongs to the gateway. A request with the key that asks for
+	# anything else under it gets a 404 here and never reaches the app.
+	@gate_reserved {
+		path /_gate/*
+		vars gate cookie bearer
+	}
+	@mint_plain {
+		vars gate login
+		protocol http
+	}
+	@mint_tls {
+		vars gate login
+		protocol https
+	}
+
+	# A browser asking for a page, as opposed to a script or an API client.
+	@browser {
+		method GET
+		header Accept *text/html*
+	}
+
+	# route keeps these in the order written. Caddy would otherwise sort them.
+	route {
+		request_body {
+			max_size {$MAX_BODY:20MB}
+		}
+		header @https Strict-Transport-Security "max-age=31536000"
+
+		# Later lines win, so a login beats a cookie already held.
+		vars @key_cookie gate cookie
+		vars @key_bearer gate bearer
+		vars @key_login gate login
+
+		# The one open route. It says ok and nothing else.
+		respond @livez "ok" 200
+
+		# A login stores the key as a cookie. HttpOnly keeps page scripts from
+		# reading it. Secure is added only over HTTPS, because Safari drops a
+		# Secure cookie on http://localhost.
+		header @mint_plain Set-Cookie "demo_key={$DEMO_API_KEY}; Path=/; Max-Age=43200; HttpOnly; SameSite=Lax"
+		header @mint_tls Set-Cookie "demo_key={$DEMO_API_KEY}; Path=/; Max-Age=43200; HttpOnly; SameSite=Lax; Secure"
+
+		# The key page posts the key here once. A wrong key falls through to
+		# the 401 at the bottom, like any other request without the key.
+		respond @is_login 204
+		respond @gate_reserved 404
+
+		# A key left in the address. Cut it out. Then a page is sent back to
+		# the same address without it, so no script on the page and no Referer
+		# header ever holds it. Any other request goes on to the app with the
+		# key cut out. An address that starts with // is not sent back: a
+		# redirect to it could lead to another site.
+		vars @addr_key addr key
+		vars @addr_old_key addr key
+		uri @addr_key query -demo_key
+		uri @addr_old_key query -key
+		header @addr_clean_page {
+			Cache-Control "no-store"
+			Referrer-Policy "no-referrer"
+		}
+		respond @addr_unsafe_page 400
+		redir @addr_clean_page {uri} 303
+
+		# The app never sees the key. A bearer header that was the key is
+		# removed, and the key's cookie is cut out of the Cookie header however
+		# its name is capitalized, because Caddy finds a cookie by name without
+		# regard to case. The app's own cookies and query stay. So does an
+		# Authorization header the app's own client sent, when the key came as
+		# a cookie.
+		request_header @is_bearer -Authorization
+		request_header @is_authed Cookie "(?i)(^|;)[[:blank:]]*demo_key[[:blank:]]*=[^;]*" ""
+		request_header @is_authed Cookie "^;[[:blank:]]*" ""
+
+		# The app. Only a request that carried the key gets this far.
+		reverse_proxy @is_authed {$APP_UPSTREAM:app:8080}
+
+		# No key. A browser gets the key page, with a 401.
+		header @browser {
+			Cache-Control "no-store"
+			Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			X-Frame-Options "DENY"
+			Referrer-Policy "no-referrer"
+			X-Robots-Tag "noindex"
+		}
+		# Without these two, a browser that revalidates a page it cached from
+		# the app could be answered "not modified" and show nothing.
+		request_header @browser -If-Modified-Since
+		request_header @browser -If-None-Match
+		rewrite @browser /key.html
+		file_server @browser {
+			root /etc/caddy
+			status 401
+		}
+
+		# No key, and not a browser: a plain 401.
+		header WWW-Authenticate "Bearer"
+		header Content-Type "application/json"
+		respond `{"detail":"This demo needs its access key."}` 401
+	}
+}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 400" width="400" height="400">
+  <title>A samurai frog on a skateboard</title>
+  <defs>
+    <clipPath id="sunClip">
+      <circle cx="200" cy="170" r="140"/>
+    </clipPath>
+    <circle id="wheel" r="14" style="fill:#333333; stroke:#111111; stroke-width:3"/>
+  </defs>
+
+  <rect width="400" height="400" style="fill:#FDE2C4"/>
+
+  <!-- Rising sun -->
+  <g clip-path="url(#sunClip)">
+    <rect x="0" y="0" width="400" height="400" style="fill:#F25C54"/>
+    <rect x="0" y="60" width="400" height="18" style="fill:#F7A072"/>
+    <rect x="0" y="110" width="400" height="18" style="fill:#F7A072"/>
+    <rect x="0" y="160" width="400" height="18" style="fill:#F7A072"/>
+    <rect x="0" y="210" width="400" height="18" style="fill:#F7A072"/>
+  </g>
+
+  <!-- Skateboard -->
+  <rect x="70" y="318" width="260" height="20" rx="10" style="fill:#3A86FF; stroke:#1B4F9C; stroke-width:3"/>
+  <use xlink:href="#wheel" x="115" y="350"/>
+  <use xlink:href="#wheel" x="285" y="350"/>
+
+  <!-- Frog -->
+  <g style="stroke:#1F4E2A; stroke-width:4; stroke-linejoin:round">
+    <ellipse cx="200" cy="262" rx="92" ry="62" style="fill:#4CAF50"/>
+    <ellipse cx="200" cy="282" rx="58" ry="38" style="fill:#C5E8B7"/>
+    <path d="M120 300 Q100 318 128 322 L168 320" style="fill:#4CAF50"/>
+    <path d="M280 300 Q300 318 272 322 L232 320" style="fill:#4CAF50"/>
+    <circle cx="160" cy="196" r="30" style="fill:#4CAF50"/>
+    <circle cx="240" cy="196" r="30" style="fill:#4CAF50"/>
+    <circle cx="160" cy="194" r="14" style="fill:#FFFFFF"/>
+    <circle cx="240" cy="194" r="14" style="fill:#FFFFFF"/>
+    <circle cx="164" cy="196" r="6" style="fill:#1B1F2A; stroke:none"/>
+    <circle cx="236" cy="196" r="6" style="fill:#1B1F2A; stroke:none"/>
+    <path d="M168 250 Q200 272 232 250" style="fill:none"/>
+  </g>
+
+  <!-- Headband -->
+  <path d="M118 214 Q200 188 282 214 L280 230 Q200 206 120 230 Z" style="fill:#D62828; stroke:#7A1212; stroke-width:3"/>
+  <path d="M282 220 Q318 214 336 236 M282 224 Q312 238 322 262" style="fill:none; stroke:#D62828; stroke-width:7; stroke-linecap:round"/>
+
+  <!-- Katana -->
+  <g transform="rotate(-35 300 250)">
+    <rect x="292" y="120" width="10" height="150" rx="4" style="fill:#E0E0E0; stroke:#555555; stroke-width:2"/>
+    <rect x="282" y="266" width="30" height="8" rx="3" style="fill:#C9A227"/>
+    <rect x="291" y="274" width="12" height="42" rx="4" style="fill:#2B2D42"/>
+  </g>
+</svg>

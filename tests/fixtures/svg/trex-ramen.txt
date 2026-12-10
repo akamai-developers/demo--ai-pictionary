@@ -1,0 +1,60 @@
+Here's a T-Rex enjoying a big bowl of ramen:
+
+<svg width="400" height="400" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="400" height="400" fill="#FFF4E0"/>
+  <defs>
+    <radialGradient id="broth" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#F6C770"/>
+      <stop offset="100%" stop-color="#D9893B"/>
+    </radialGradient>
+  </defs>
+  <text x="200" y="52" font-family="Arial Black, Arial, sans-serif" font-size="40" font-weight="bold" text-anchor="middle" fill="#D64545">RAMEN</text>
+
+  <!-- Table -->
+  <rect x="0" y="318" width="400" height="82" fill="#C68B59"/>
+  <line x1="0" y1="318" x2="400" y2="318" stroke="#8B5A2B" stroke-width="4"/>
+
+  <!-- T-Rex -->
+  <g id="trex" stroke="#2F5D2E" stroke-width="4" stroke-linejoin="round">
+    <ellipse cx="80" cy="330" rx="85" ry="110" fill="#5DAE5B"/>
+    <path d="M60 230 Q48 120 128 106 L214 112 Q242 116 242 140 L240 160 Q238 174 220 174 L152 176 Q140 204 112 222 Z" fill="#5DAE5B"/>
+    <path d="M150 182 L226 186 Q234 200 218 206 L148 210 Z" fill="#4C9A4A"/>
+    <polygon points="160,175 166,186 172,175" fill="#FFFFFF" stroke-width="2"/>
+    <polygon points="182,175 188,186 194,175" fill="#FFFFFF" stroke-width="2"/>
+    <polygon points="204,175 210,186 216,175" fill="#FFFFFF" stroke-width="2"/>
+    <circle cx="178" cy="136" r="10" fill="#FFFFFF"/>
+    <circle cx="181" cy="137" r="5" fill="#1B1F2A" stroke="none"/>
+    <ellipse cx="230" cy="128" rx="4" ry="3" fill="#2F5D2E" stroke="none"/>
+    <path d="M118 262 Q146 254 160 268" fill="none" stroke="#5DAE5B" stroke-width="12" stroke-linecap="round"/>
+    <path d="M118 262 Q146 254 160 268" fill="none" stroke-width="2"/>
+  </g>
+
+  <!-- Chopsticks -->
+  <line x1="150" y1="250" x2="262" y2="288" stroke="#8B5A2B" stroke-width="5" stroke-linecap="round"/>
+  <line x1="158" y1="262" x2="266" y2="296" stroke="#A0522D" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Bowl -->
+  <path d="M188 292 Q280 410 372 292 Z" fill="#D64545" stroke="#7A1F1F" stroke-width="4"/>
+  <path d="M215 330 Q280 352 345 330" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6 6"/>
+  <ellipse cx="280" cy="292" rx="92" ry="18" fill="url(#broth)" stroke="#7A1F1F" stroke-width="4"/>
+
+  <!-- Noodles, egg, and fish cake -->
+  <g fill="none" stroke="#FFE08A" stroke-width="5" stroke-linecap="round">
+    <path d="M214 292 q10 -8 20 0 t20 0 t20 0"/>
+    <path d="M296 296 q10 -8 20 0 t20 0"/>
+    <path d="M206 196 Q222 246 244 288"/>
+    <path d="M216 198 Q236 244 256 290"/>
+  </g>
+  <ellipse cx="320" cy="287" rx="17" ry="10" fill="#FFFFFF" stroke="#C9C9C9" stroke-width="2"/>
+  <circle cx="320" cy="287" r="6" fill="#FFB400"/>
+  <circle cx="262" cy="289" r="9" fill="#FFFFFF" stroke="#F28AB2" stroke-width="3"/>
+
+  <!-- Steam -->
+  <g fill="none" stroke="#B8B8B8" stroke-width="4" stroke-linecap="round" opacity="0.7">
+    <path d="M250 262 q-10 -15 0 -30 t0 -30"/>
+    <path d="M285 258 q-10 -15 0 -30 t0 -30"/>
+    <path d="M320 262 q-10 -15 0 -30 t0 -30"/>
+  </g>
+</svg>
+
+The T-Rex is slurping noodles with its tiny arms holding chopsticks. Enjoy!

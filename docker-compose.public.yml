@@ -1,0 +1,29 @@
+# Public mode. Added on top of docker-compose.yml when DOMAIN is set in .env:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.public.yml up -d
+#
+# Private mode is the default and does not use this file.
+#
+# Two things change. The gateway's site address becomes a hostname, or the
+# node's own IP address, which turns on automatic HTTPS, and its published
+# ports become 80 and 443 on every interface. Terraform opens those two ports in the firewall only when DOMAIN
+# is set, so the two are turned on together. The key is still required on
+# every route.
+
+services:
+  gateway:
+    environment:
+      # A hostname here is what makes Caddy ask for a certificate. Empty is
+      # not allowed: it would fall back to :8443 while the firewall was open.
+      CADDY_SITE: ${DOMAIN:?DOMAIN must be set to use docker-compose.public.yml}
+      # The certificate for a client that names no server: a browser opening
+      # the node's address.
+      CADDY_DEFAULT_SNI: ${DOMAIN}
+      # ip when the site is the node's address, otherwise default. make deploy
+      # writes TLS_MODE into the node's .env.
+      CADDY_TLS_MODE: ${TLS_MODE:-default}
+    # !override replaces the port list from docker-compose.yml, so the
+    # loopback port is gone, not left beside these two.
+    ports: !override
+      - "80:80" # public-ok: the certificate check and the redirect to HTTPS
+      - "443:443" # public-ok: HTTPS, behind the key

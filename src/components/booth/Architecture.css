@@ -1,0 +1,77 @@
+.arch {
+  display: flex; flex-direction: column; justify-content: center; gap: 1.7rem;
+  height: 100%; max-width: 114rem; margin: auto; color: var(--color-text);
+}
+.arch-head { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; }
+.arch-head h1 { font-size: 4.35rem; line-height: 1; font-weight: 700; letter-spacing: -.035em; }
+.arch summary { display: flex; align-items: center; gap: .65rem; cursor: pointer; list-style: none; font-weight: 600; }
+.arch summary::-webkit-details-marker { display: none; }
+.arch summary svg { width: 1.35rem; height: 1.35rem; }
+.arch summary:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: .25rem; }
+.arch-roster { position: relative; font-size: 1.35rem; }
+.arch-roster summary { padding: .7rem 1.15rem; border: 1px solid var(--color-line-strong); border-radius: .5rem; }
+.arch-roster > div, .arch-foot details > div { position: absolute; z-index: 3; right: 0; width: 37rem; padding: 1.35rem 1.5rem; background: #101e2c; border: 1px solid var(--color-line-strong); border-radius: .5rem; box-shadow: 0 1rem 3rem #050912; }
+.arch-roster > div { top: calc(100% + .5rem); }
+.arch-roster h2, .arch-runtime h2 { font-size: 2.05rem; font-weight: 700; line-height: 1.15; }
+.arch-roster p { margin: .5rem 0 .9rem; color: var(--color-muted); }
+.arch-roster ul { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; }
+.arch-roster li { display: flex; align-items: center; gap: .6rem; }
+.arch-roster li i { width: .3rem; height: 1.1em; border-radius: .2rem; }
+
+.arch-trace {
+  --wire: #688395; --gap: 3.15rem;
+  display: grid; position: relative; isolation: isolate; align-items: center;
+  grid-template-columns: 19rem 3.5rem minmax(0,1.35fr) minmax(0,1fr) minmax(0,.88fr);
+  grid-template-rows: 3.5rem 12rem 12rem minmax(5.4rem,auto);
+  column-gap: 0; row-gap: .8rem; padding: 1rem 2rem 1.1rem;
+  border: 1px solid #304456; border-radius: .8rem; background-color: #0b1725;
+  background-image: radial-gradient(#263749 1px, transparent 1px); background-size: 1.25rem 1.25rem;
+}
+.arch-column { display: flex; align-items: center; gap: .65rem; font: 600 1.125rem var(--font-mono),monospace; text-transform: uppercase; letter-spacing: .06em; color: #a8c2d3; }
+.arch-column svg { width: 1.65rem; height: 1.65rem; color: var(--color-cyan); }
+.arch-col-prompt, .arch-input { grid-column: 1; }
+.arch-col-draw, .arch-artist { grid-column: 3; }
+.arch-col-judge, .arch-guess { grid-column: 4; margin-left: var(--gap); }
+.arch-col-score, .arch-score { grid-column: 5; margin-left: var(--gap); }
+.arch-column { grid-row: 1; }
+.arch-input { grid-row: 2 / 4; padding-right: .7rem; }
+.arch-input h2 { font-size: 3.3rem; line-height: 1.03; font-weight: 700; text-wrap: balance; margin: .55rem 0 .75rem; }
+.arch p, .arch-note { font-size: 1.3rem; line-height: 1.35; color: #b0c2d1; }
+.arch small { font: 600 1.125rem var(--font-mono),monospace; }
+.arch-input small { color: var(--color-cyan); }
+.arch-fork { height: calc(50% + .4rem); grid-column: 2; grid-row: 2 / 4; position: relative; align-self: center; }
+.arch-fork::before { content: ""; position: absolute; top: 50%; left: 0; right: 50%; border-top: 2px solid var(--wire); }
+.arch-fork i { position: absolute; left: 50%; right: 0; height: 50%; border-left: 2px solid var(--wire); }
+.arch-fork i:first-child { top: 0; border-top: 2px solid var(--wire); border-top-left-radius: .5rem; }
+.arch-fork i:last-child { bottom: 0; border-bottom: 2px solid var(--wire); border-bottom-left-radius: .5rem; }
+.arch-lane-a { grid-row: 2; --lane: var(--color-side-a); }
+.arch-lane-b { grid-row: 3; --lane: var(--color-side-b); }
+.arch-artist { display: flex; gap: 1.25rem; align-items: center; border-left: .3rem solid var(--lane); background: #132334; padding: .65rem; border-radius: .4rem; height: 100%; }
+.arch-paper { position: relative; width: 10.5rem; height: 10.5rem; flex: none; overflow: hidden; background: var(--color-paper); border-radius: .2rem; }
+.arch-artist small { color: var(--lane); }
+.arch-artist h3 { font-size: 1.85rem; font-weight: 700; line-height: 1.12; margin: .35rem 0 .6rem; }
+.arch-guess, .arch-score { position: relative; padding-left: 1rem; }
+.arch-guess::before, .arch-score::before { content: ""; height: 2px; background: var(--wire); width: calc(var(--gap) - .6rem); position: absolute; right: 100%; top: 50%; }
+.arch-guess::after, .arch-score::after { content: ""; position: absolute; right: 100%; top: 50%; width: .55rem; height: .55rem; border-top: 2px solid var(--wire); border-right: 2px solid var(--wire); transform: translateY(-40%) rotate(45deg); }
+.arch-guess small { color: var(--color-muted); }
+.arch-guess blockquote { font-size: 2.05rem; line-height: 1.1; font-weight: 600; margin-top: .5rem; }
+.arch-score strong { display: block; font-size: 3.5rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.arch-score span { display: block; font: bold 1.25rem var(--font-mono),monospace; text-transform: uppercase; margin-top: .45rem; }
+.arch-note { align-self: start; grid-row: 4; border-top: 1px solid #344857; padding: .8rem .25rem 0 0; }
+.arch-note b { color: var(--color-text); font-weight: 600; }
+.arch-runtime h2 { margin-bottom: .8rem; }
+.arch-network { display: grid; grid-template-columns: 1fr 10rem 1fr 10rem 1fr; align-items: center; }
+.arch-node { display: flex; align-items: center; gap: 1rem; min-height: 5.3rem; padding: .8rem 1.2rem; border: 1px solid #344857; border-radius: .4rem; background: #0e1c2a; }
+.arch-node svg { width: 2.6rem; height: 2.6rem; stroke-width: 1.5; color: var(--color-cyan); }
+.arch-node strong, .arch-node span { display: block; }
+.arch-node strong { font-size: 1.65rem; line-height: 1.2; }
+.arch-node span, .arch-link span { font-size: 1.125rem; color: #b0c2d1; }
+.arch-link { display: grid; justify-items: center; line-height: 1.15; }
+.arch-link svg { width: 2.6rem; height: 1.6rem; color: var(--color-cyan); }
+.arch-foot { display: grid; grid-template-columns: 1.5fr 1.1fr auto; gap: 2rem; align-items: start; margin-top: 1.05rem; padding-top: .9rem; border-top: 1px solid var(--color-line); }
+.arch-foot p, .arch-foot summary { display: flex; align-items: center; gap: .6rem; font-size: 1.125rem; line-height: 1.3; }
+.arch-foot b { color: var(--color-text); margin-right: .35rem; }
+.arch-foot svg { width: 1.5rem; height: 1.5rem; flex: none; color: var(--color-cyan); }
+.arch-foot details { position: relative; }
+.arch-foot details > div { bottom: calc(100% + .6rem); width: 32rem; }
+.arch-foot details p + p { margin-top: .8rem; }

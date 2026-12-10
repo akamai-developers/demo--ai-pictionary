@@ -1,0 +1,35 @@
+# Send only what the image build needs.
+
+# Never send .env. Next.js copies it into the standalone output, so the API
+# key would end up inside the image. Pass settings at run time instead.
+.env
+.env.*
+!.env.example
+.envrc
+.direnv
+
+# The deploy keypair and Terraform's state. None of it belongs in an image.
+.local
+.terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+deploy
+__pycache__
+
+.git
+node_modules
+.next
+.next-*
+data
+docs
+scripts
+tests
+screenshots
+test-results
+playwright-report
+coverage
+*.log
+*.tsbuildinfo
+next-env.d.ts

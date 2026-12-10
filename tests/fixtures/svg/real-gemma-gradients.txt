@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2e004f" />
+      <stop offset="100%" stop-color="#000000" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff00ff" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#ff00ff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" fill="url(#sky)" />
+  <circle cx="50" cy="50" r="2" fill="white" />
+  <circle cx="350" cy="80" r="2" fill="white" />
+  <circle cx="100" cy="300" r="2" fill="white" />
+  <circle cx="300" cy="350" r="2" fill="white" />
+  
+  <!-- Rave Lights/Glow -->
+  <circle cx="200" cy="200" r="150" fill="url(#glow)" />
+  <circle cx="100" cy="100" r="80" fill="#00ffff" fill-opacity="0.2" />
+  <circle cx="300" cy="300" r="80" fill="#ffff00" fill-opacity="0.2" />
+
+  <!-- DJ Console -->
+  <rect x="80" y="300" width="240" height="60" fill="#333" stroke="black" stroke-width="4" />
+  <rect x="100" y="310" width="60" height="40" fill="#111" stroke="black" stroke-width="3" />
+  <rect x="240" y="310" width="60" height="40" fill="#111" stroke="black" stroke-width="3" />
+  <circle cx="130" cy="330" r="10" fill="#00ff00" stroke="black" stroke-width="2" />
+  <circle cx="270" cy="330" r="10" fill="#ff0000" stroke="black" stroke-width="2" />
+  <circle cx="130" cy="330" r="5" fill="white" />
+  <circle cx="270" cy="330" r="5" fill="white" />
+
+  <!-- Astronaut Body -->
+  <rect x="160" y="220" width="80" height="80" rx="20" fill="white" stroke="black" stroke-width="4" />
+  <rect x="175" y="240" width="50" height="40" rx="10" fill="#add8e6" stroke="black" stroke-width="3" />
+  
+  <!-- Astronaut Arms -->
+  <path d="M160 240 L120 280" fill="none" stroke="white" stroke-width="15" stroke-linecap="round" />
+  <path d="M120 280 L110 280" fill="none" stroke="black" stroke-width="3" />
+  <path d="M240 240 L280 280" fill="none" stroke="white" stroke-width="15" stroke-linecap="round" />
+  <path d="M280 280 L290 280" fill="none" stroke="black" stroke-width="3" />
+
+  <!-- Astronaut Head -->
+  <circle cx="200" cy="160" r="50" fill="white" stroke="black" stroke-width="4" />
+  <ellipse cx="200" cy="165" rx="35" ry="25" fill="#333" stroke="black" stroke-width="3" />
+  <circle cx="190" cy="160" r="3" fill="#00ffff" />
+  <circle cx="210" cy="160" r="3" fill="#00ffff" />
+
+  <!-- Headphones -->
+  <path d="M150 160 A50 50 0 0 1 250 160" fill="none" stroke="#ff00ff" stroke-width="8" />
+  <rect x="140" y="150" width="20" height="30" rx="5" fill="#ff00ff" stroke="black" stroke-width="3" />
+  <rect x="240" y="150" width="20" height="30" rx="5" fill="#ff00ff" stroke="black" stroke-width="3" />
+
+  <!-- Floating Discs -->
+  <circle cx="50" cy="150" r="25" fill="#111" stroke="black" stroke-width="3" />
+  <circle cx="50" cy="150" r="15" fill="#ff00ff" stroke="black" stroke-width="2" />
+  <circle cx="350" cy="250" r="25" fill="#111" stroke="black" stroke-width="3" />
+  <circle cx="350" cy="250" r="15" fill="#00ffff" stroke="black" stroke-width="2" />
+
+  <!-- Laser Beams -->
+  <line x1="0" y1="0" x2="400" y2="400" stroke="#ff00ff" stroke-width="2" opacity="0.5" />
+  <line x1="400" y1="0" x2="0" y2="400" stroke="#00ffff" stroke-width="2" opacity="0.5" />
+  <line x1="200" y1="0" x2="200" y2="400" stroke="#ffff00" stroke-width="1" opacity="0.3" />
+</svg>

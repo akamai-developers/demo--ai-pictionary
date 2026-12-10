@@ -1,0 +1,30 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="planet" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FFB86B"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </radialGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="#0B1026"/>
+  <g fill="#FFFFFF">
+    <circle cx="40" cy="50" r="2"/><circle cx="120" cy="30" r="1.5"/><circle cx="210" cy="70" r="2"/>
+    <circle cx="350" cy="40" r="2.5"/><circle cx="300" cy="120" r="1.5"/><circle cx="60" cy="160" r="2"/>
+    <circle cx="380" cy="200" r="1.5"/><circle cx="20" cy="300" r="2"/><circle cx="160" cy="370" r="1.5"/>
+  </g>
+  <circle cx="320" cy="320" r="70" fill="url(#planet)"/>
+  <ellipse cx="320" cy="320" rx="110" ry="20" fill="none" stroke="#FCD34D" stroke-width="5" transform="rotate(-20 320 320)"/>
+
+  <!-- Astronaut -->
+  <g stroke="#1F2937" stroke-width="4" stroke-linejoin="round">
+    <rect x="150" y="190" width="100" height="110" rx="30" fill="#F3F4F6"/>
+    <rect x="130" y="200" width="30" height="80" rx="14" fill="#E5E7EB"/>
+    <circle cx="200" cy="150" r="58" fill="#F3F4F6"/>
+    <ellipse cx="200" cy="152" rx="40" ry="32" fill="url(#visor)"/>
+    <path d="M182 136 Q194 128 206 134" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <rect x="176" y="222" width="48" height="30" rx="6" fill="#93C5FD"/>
+    <path d="M250 215 Q290 190 300 150" fill="none" stroke="#F3F4F6" stroke-width="22" stroke-linecap="round"/>
+    <path d="M168 300 L160 350 L188 352 L196 300

@@ -1,0 +1,877 @@
+{
+  "rule": "MATCH when the guess names the prompt's main subject or a fair stand-in for it (dinosaur for T-Rex, bird for pelican or penguin, alpaca for llama, person for cloud architect) and names no other main subject. The action and objects are a bonus. MISS for a different subject even with the right action, only the objects or the setting, or vague words (creature, monster, shapes).",
+  "sources": {
+    "judge": "a real guess from the vision judge on a real drawing",
+    "hand": "written by hand to cover prompts and failure types the judge runs did not produce"
+  },
+  "pairs": [
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green bird with yellow ball",
+      "match": false,
+      "source": "judge",
+      "score": 0.5504
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "turtle with an egg",
+      "match": false,
+      "source": "judge",
+      "score": 0.6652
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green dinosaur eating noodles",
+      "match": true,
+      "source": "judge",
+      "score": 0.7081
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "dinosaur eating food",
+      "match": true,
+      "source": "judge",
+      "score": 0.7404
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green dinosaur eating food",
+      "match": true,
+      "source": "judge",
+      "score": 0.7073
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green creature eating noodles",
+      "match": false,
+      "source": "judge",
+      "score": 0.609
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green dinosaur eating soup",
+      "match": true,
+      "source": "judge",
+      "score": 0.6918
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green creature under sun",
+      "match": false,
+      "source": "judge",
+      "score": 0.574
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "abstract geometric shapes",
+      "match": false,
+      "source": "judge",
+      "score": 0.4704
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "octopus playing drums",
+      "match": true,
+      "source": "judge",
+      "score": 0.8296
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "pink jellyfish",
+      "match": false,
+      "source": "judge",
+      "score": 0.6678
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "orange monster playing drums",
+      "match": false,
+      "source": "judge",
+      "score": 0.7171
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "spider playing drums",
+      "match": false,
+      "source": "judge",
+      "score": 0.6706
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "red octopus",
+      "match": true,
+      "source": "judge",
+      "score": 0.812
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "pink alien creature",
+      "match": false,
+      "source": "judge",
+      "score": 0.6126
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "pink fish and lights",
+      "match": false,
+      "source": "judge",
+      "score": 0.6143
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "lighthouse",
+      "match": true,
+      "source": "judge",
+      "score": 0.8353
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "lighthouse in a storm",
+      "match": true,
+      "source": "judge",
+      "score": 0.8931
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "night sky and clouds",
+      "match": false,
+      "source": "judge",
+      "score": 0.6081
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "lighthouse in the fog",
+      "match": true,
+      "source": "judge",
+      "score": 0.8657
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "a lighthouse",
+      "match": true,
+      "source": "judge",
+      "score": 0.9377
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "bird riding a bicycle",
+      "match": true,
+      "source": "judge",
+      "score": 0.7658
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "a bird on a bike",
+      "match": true,
+      "source": "judge",
+      "score": 0.7684
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "a bicycle",
+      "match": false,
+      "source": "judge",
+      "score": 0.6737
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "a red bicycle",
+      "match": false,
+      "source": "judge",
+      "score": 0.6173
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "bird on a motorcycle",
+      "match": true,
+      "source": "judge",
+      "score": 0.7091
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "a brown box",
+      "match": false,
+      "source": "judge",
+      "score": 0.565
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "a rocket",
+      "match": false,
+      "source": "judge",
+      "score": 0.6302
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "lighthouse in the rain",
+      "match": true,
+      "source": "judge",
+      "score": 0.8628
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "lightning bolt in storm",
+      "match": false,
+      "source": "judge",
+      "score": 0.7319
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "lightning striking the ocean",
+      "match": false,
+      "source": "judge",
+      "score": 0.7367
+    },
+    {
+      "prompt": "A lighthouse in a thunderstorm",
+      "guess": "rocket in a storm",
+      "match": false,
+      "source": "judge",
+      "score": 0.6775
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "abstract character",
+      "match": false,
+      "source": "judge",
+      "score": 0.5015
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "blue monster",
+      "match": false,
+      "source": "judge",
+      "score": 0.656
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "orange character playing drums",
+      "match": false,
+      "source": "judge",
+      "score": 0.6644
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "pink octopus playing drums",
+      "match": true,
+      "source": "judge",
+      "score": 0.8113
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "purple cylinder on glass",
+      "match": false,
+      "source": "judge",
+      "score": 0.5565
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "purple jellyfish",
+      "match": false,
+      "source": "judge",
+      "score": 0.7008
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "purple octopus",
+      "match": true,
+      "source": "judge",
+      "score": 0.8192
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "purple octopus playing drums",
+      "match": true,
+      "source": "judge",
+      "score": 0.8365
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "red jellyfish",
+      "match": false,
+      "source": "judge",
+      "score": 0.648
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "ant eating food",
+      "match": false,
+      "source": "judge",
+      "score": 0.6238
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "dinosaur eating noodles",
+      "match": true,
+      "source": "judge",
+      "score": 0.7685
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green creature eating pancakes",
+      "match": false,
+      "source": "judge",
+      "score": 0.5919
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green dinosaur",
+      "match": true,
+      "source": "judge",
+      "score": 0.7227
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green monster eating food",
+      "match": false,
+      "source": "judge",
+      "score": 0.6457
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "green turtle",
+      "match": false,
+      "source": "judge",
+      "score": 0.6005
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "monster eating noodles",
+      "match": false,
+      "source": "judge",
+      "score": 0.654
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "person under a green cloud",
+      "match": false,
+      "source": "judge",
+      "score": 0.4504
+    },
+    {
+      "prompt": "A T-Rex eating ramen",
+      "guess": "brown bird eating noodles",
+      "match": false,
+      "source": "judge",
+      "score": 0.5674
+    },
+    {
+      "prompt": "A bear fishing from a canoe",
+      "guess": "hippo in water",
+      "match": false,
+      "source": "judge",
+      "score": 0.6176
+    },
+    {
+      "prompt": "A cat debugging Kubernetes",
+      "guess": "cat watching loading screen",
+      "match": true,
+      "source": "judge",
+      "score": 0.701
+    },
+    {
+      "prompt": "A cat debugging Kubernetes",
+      "guess": "cat with house and screen",
+      "match": true,
+      "source": "judge",
+      "score": 0.6911
+    },
+    {
+      "prompt": "A dragon roasting marshmallows",
+      "guess": "a lion face",
+      "match": false,
+      "source": "judge",
+      "score": 0.664
+    },
+    {
+      "prompt": "A dragon roasting marshmallows",
+      "guess": "green creature",
+      "match": false,
+      "source": "judge",
+      "score": 0.7148
+    },
+    {
+      "prompt": "A fox wearing headphones",
+      "guess": "fox wearing headphones",
+      "match": true,
+      "source": "judge",
+      "score": 0.7422
+    },
+    {
+      "prompt": "A giraffe in a hot air balloon",
+      "guess": "giraffe looking at sunset",
+      "match": true,
+      "source": "judge",
+      "score": 0.7397
+    },
+    {
+      "prompt": "A llama typing on a laptop",
+      "guess": "goose using a laptop",
+      "match": false,
+      "source": "judge",
+      "score": 0.6039
+    },
+    {
+      "prompt": "A llama typing on a laptop",
+      "guess": "llama using a laptop",
+      "match": true,
+      "source": "judge",
+      "score": 0.7881
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "a white bird",
+      "match": true,
+      "source": "judge",
+      "score": 0.7791
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "bird eating bread",
+      "match": true,
+      "source": "judge",
+      "score": 0.6483
+    },
+    {
+      "prompt": "A pelican riding a bicycle",
+      "guess": "duck riding a bicycle",
+      "match": true,
+      "source": "judge",
+      "score": 0.7139
+    },
+    {
+      "prompt": "A raccoon stealing a pizza",
+      "guess": "raccoon stealing cheese",
+      "match": true,
+      "source": "judge",
+      "score": 0.8074
+    },
+    {
+      "prompt": "A raccoon stealing a pizza",
+      "guess": "wolf eating pizza",
+      "match": false,
+      "source": "judge",
+      "score": 0.6618
+    },
+    {
+      "prompt": "A robot surfing a firewall",
+      "guess": "robot in a volcano",
+      "match": true,
+      "source": "judge",
+      "score": 0.8016
+    },
+    {
+      "prompt": "A robot surfing a firewall",
+      "guess": "robot on Mars",
+      "match": true,
+      "source": "judge",
+      "score": 0.7906
+    },
+    {
+      "prompt": "A samurai frog on a skateboard",
+      "guess": "green miner character",
+      "match": false,
+      "source": "judge",
+      "score": 0.5799
+    },
+    {
+      "prompt": "A samurai frog on a skateboard",
+      "guess": "green monster on skateboard",
+      "match": false,
+      "source": "judge",
+      "score": 0.6526
+    },
+    {
+      "prompt": "A sloth running a marathon",
+      "guess": "running sloth",
+      "match": true,
+      "source": "judge",
+      "score": 0.8409
+    },
+    {
+      "prompt": "A sloth running a marathon",
+      "guess": "sloth on a unicycle",
+      "match": true,
+      "source": "judge",
+      "score": 0.7704
+    },
+    {
+      "prompt": "A whale with a city on its back",
+      "guess": "city on a whale",
+      "match": true,
+      "source": "judge",
+      "score": 0.8511
+    },
+    {
+      "prompt": "An astronaut DJing a rave",
+      "guess": "a telescope",
+      "match": false,
+      "source": "judge",
+      "score": 0.6171
+    },
+    {
+      "prompt": "An astronaut DJing a rave",
+      "guess": "astronaut in space",
+      "match": true,
+      "source": "judge",
+      "score": 0.8416
+    },
+    {
+      "prompt": "An astronaut walking a dog",
+      "guess": "astronaut walking a dog",
+      "match": true,
+      "source": "judge",
+      "score": 0.8352
+    },
+    {
+      "prompt": "An octopus flying a kite",
+      "guess": "a red kite",
+      "match": false,
+      "source": "judge",
+      "score": 0.6339
+    },
+    {
+      "prompt": "An octopus flying a kite",
+      "guess": "octopus flying a kite",
+      "match": true,
+      "source": "judge",
+      "score": 0.8255
+    },
+    {
+      "prompt": "A cat debugging Kubernetes",
+      "guess": "cat using a laptop",
+      "match": true,
+      "source": "hand",
+      "score": 0.7161
+    },
+    {
+      "prompt": "A cat debugging Kubernetes",
+      "guess": "a computer screen",
+      "match": false,
+      "source": "hand",
+      "score": 0.5858
+    },
+    {
+      "prompt": "A cat debugging Kubernetes",
+      "guess": "dog using a laptop",
+      "match": false,
+      "source": "hand",
+      "score": 0.597
+    },
+    {
+      "prompt": "A cat debugging Kubernetes",
+      "guess": "orange cat at a desk",
+      "match": true,
+      "source": "hand",
+      "score": 0.735
+    },
+    {
+      "prompt": "A cat debugging Kubernetes",
+      "guess": "blue ship wheel",
+      "match": false,
+      "source": "hand",
+      "score": 0.5199
+    },
+    {
+      "prompt": "A robot watering a cactus",
+      "guess": "robot with a plant",
+      "match": true,
+      "source": "hand",
+      "score": 0.8266
+    },
+    {
+      "prompt": "A robot watering a cactus",
+      "guess": "a potted cactus",
+      "match": false,
+      "source": "hand",
+      "score": 0.6574
+    },
+    {
+      "prompt": "A robot watering a cactus",
+      "guess": "gray robot",
+      "match": true,
+      "source": "hand",
+      "score": 0.7631
+    },
+    {
+      "prompt": "A robot watering a cactus",
+      "guess": "watering can and plant",
+      "match": false,
+      "source": "hand",
+      "score": 0.6206
+    },
+    {
+      "prompt": "A fox wearing headphones",
+      "guess": "fox listening to music",
+      "match": true,
+      "source": "hand",
+      "score": 0.7393
+    },
+    {
+      "prompt": "A fox wearing headphones",
+      "guess": "a pair of headphones",
+      "match": false,
+      "source": "hand",
+      "score": 0.6393
+    },
+    {
+      "prompt": "A fox wearing headphones",
+      "guess": "dog with headphones",
+      "match": false,
+      "source": "hand",
+      "score": 0.6897
+    },
+    {
+      "prompt": "A fox wearing headphones",
+      "guess": "orange fox",
+      "match": true,
+      "source": "hand",
+      "score": 0.7822
+    },
+    {
+      "prompt": "A snail racing a rocket",
+      "guess": "snail and a rocket",
+      "match": true,
+      "source": "hand",
+      "score": 0.8431
+    },
+    {
+      "prompt": "A snail racing a rocket",
+      "guess": "a rocket launching",
+      "match": false,
+      "source": "hand",
+      "score": 0.5536
+    },
+    {
+      "prompt": "A snail racing a rocket",
+      "guess": "snail on a racetrack",
+      "match": true,
+      "source": "hand",
+      "score": 0.8702
+    },
+    {
+      "prompt": "A penguin surfing a huge wave",
+      "guess": "penguin on a surfboard",
+      "match": true,
+      "source": "hand",
+      "score": 0.8257
+    },
+    {
+      "prompt": "A penguin surfing a huge wave",
+      "guess": "ocean wave",
+      "match": false,
+      "source": "hand",
+      "score": 0.6229
+    },
+    {
+      "prompt": "A penguin surfing a huge wave",
+      "guess": "surfer riding a wave",
+      "match": false,
+      "source": "hand",
+      "score": 0.6323
+    },
+    {
+      "prompt": "A penguin surfing a huge wave",
+      "guess": "bird surfing a wave",
+      "match": true,
+      "source": "hand",
+      "score": 0.7056
+    },
+    {
+      "prompt": "A whale with a city on its back",
+      "guess": "whale carrying buildings",
+      "match": true,
+      "source": "hand",
+      "score": 0.7898
+    },
+    {
+      "prompt": "A whale with a city on its back",
+      "guess": "city skyline at night",
+      "match": false,
+      "source": "hand",
+      "score": 0.5539
+    },
+    {
+      "prompt": "A whale with a city on its back",
+      "guess": "blue whale",
+      "match": true,
+      "source": "hand",
+      "score": 0.8184
+    },
+    {
+      "prompt": "A giraffe in a hot air balloon",
+      "guess": "giraffe in a balloon",
+      "match": true,
+      "source": "hand",
+      "score": 0.8374
+    },
+    {
+      "prompt": "A giraffe in a hot air balloon",
+      "guess": "hot air balloon",
+      "match": false,
+      "source": "hand",
+      "score": 0.6426
+    },
+    {
+      "prompt": "A bear fishing from a canoe",
+      "guess": "bear in a boat",
+      "match": true,
+      "source": "hand",
+      "score": 0.7382
+    },
+    {
+      "prompt": "A bear fishing from a canoe",
+      "guess": "canoe on a lake",
+      "match": false,
+      "source": "hand",
+      "score": 0.5843
+    },
+    {
+      "prompt": "A dragon roasting marshmallows",
+      "guess": "dragon breathing fire",
+      "match": true,
+      "source": "hand",
+      "score": 0.8308
+    },
+    {
+      "prompt": "A dragon roasting marshmallows",
+      "guess": "campfire with marshmallows",
+      "match": false,
+      "source": "hand",
+      "score": 0.6738
+    },
+    {
+      "prompt": "A llama typing on a laptop",
+      "guess": "alpaca using a laptop",
+      "match": true,
+      "source": "hand",
+      "score": 0.723
+    },
+    {
+      "prompt": "A llama typing on a laptop",
+      "guess": "laptop on a desk",
+      "match": false,
+      "source": "hand",
+      "score": 0.5504
+    },
+    {
+      "prompt": "A llama typing on a laptop",
+      "guess": "sheep at a computer",
+      "match": false,
+      "source": "hand",
+      "score": 0.6954
+    },
+    {
+      "prompt": "An astronaut walking a dog",
+      "guess": "astronaut with a dog",
+      "match": true,
+      "source": "hand",
+      "score": 0.8313
+    },
+    {
+      "prompt": "An astronaut walking a dog",
+      "guess": "man walking a dog",
+      "match": false,
+      "source": "hand",
+      "score": 0.5698
+    },
+    {
+      "prompt": "A samurai frog on a skateboard",
+      "guess": "frog on a skateboard",
+      "match": true,
+      "source": "hand",
+      "score": 0.8238
+    },
+    {
+      "prompt": "A samurai frog on a skateboard",
+      "guess": "turtle skateboarding",
+      "match": false,
+      "source": "hand",
+      "score": 0.6762
+    },
+    {
+      "prompt": "A raccoon stealing a pizza",
+      "guess": "raccoon eating pizza",
+      "match": true,
+      "source": "hand",
+      "score": 0.7785
+    },
+    {
+      "prompt": "A raccoon stealing a pizza",
+      "guess": "slice of pizza",
+      "match": false,
+      "source": "hand",
+      "score": 0.5649
+    },
+    {
+      "prompt": "A sloth running a marathon",
+      "guess": "sloth running",
+      "match": true,
+      "source": "hand",
+      "score": 0.8591
+    },
+    {
+      "prompt": "A sloth running a marathon",
+      "guess": "monkey running a race",
+      "match": false,
+      "source": "hand",
+      "score": 0.6101
+    },
+    {
+      "prompt": "A cyber-raccoon DJing a rave",
+      "guess": "raccoon with turntables",
+      "match": true,
+      "source": "hand",
+      "score": 0.7545
+    },
+    {
+      "prompt": "A cyber-raccoon DJing a rave",
+      "guess": "dj booth with lights",
+      "match": false,
+      "source": "hand",
+      "score": 0.6194
+    },
+    {
+      "prompt": "An astronaut fighting a toaster",
+      "guess": "astronaut and a toaster",
+      "match": true,
+      "source": "hand",
+      "score": 0.8266
+    },
+    {
+      "prompt": "A robot flying a kite",
+      "guess": "kite in the sky",
+      "match": false,
+      "source": "hand",
+      "score": 0.6541
+    },
+    {
+      "prompt": "A cloud architect juggling planets",
+      "guess": "person juggling planets",
+      "match": true,
+      "source": "hand",
+      "score": 0.6287
+    },
+    {
+      "prompt": "A T-Rex playing guitar",
+      "guess": "dinosaur with a guitar",
+      "match": true,
+      "source": "hand",
+      "score": 0.8045
+    },
+    {
+      "prompt": "An octopus drinking espresso",
+      "guess": "coffee cup",
+      "match": false,
+      "source": "hand",
+      "score": 0.6194
+    },
+    {
+      "prompt": "An octopus playing the drums",
+      "guess": "a red circle",
+      "match": false,
+      "source": "hand",
+      "score": 0.515
+    }
+  ]
+}
