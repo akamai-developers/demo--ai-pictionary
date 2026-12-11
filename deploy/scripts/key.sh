@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
-# Print the access key, on purpose, for pasting into the key page.
-#
-#   make key
-#
-# This is the only script that prints the key. Everything else keeps it out of
-# the terminal, the process list and the logs. It never prints an address with
-# the key in it: the gateway takes the key from the key page or a header only.
+# make key: print the access key, to paste into the key page. The only script
+# that prints it.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=lib.sh

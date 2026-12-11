@@ -1,20 +1,11 @@
 #!/usr/bin/env bash
-# Delete everything this demo made, then ask the API whether anything with its
-# tag is left.
-#
-#   make destroy           asks you to type the instance's label first
-#   FORCE=1 make destroy   does not ask
-#
-# The instance bills by the hour whether or not anything talks to it. This is
-# the script that stops the meter. It deletes one instance and one firewall,
-# both carrying this demo's tag, and refuses when terraform's state would
-# delete anything else. The check after it looks for this demo's tag and no
-# other.
-#
-# When make deploy wrote a DNS record for a hostname, that record goes first,
-# and this waits until no nameserver gives it out. A name must never point at
-# an address this demo has given up: the next customer to get the address
-# could answer for the name.
+# make destroy: delete this demo's instance and firewall, then ask the API
+# whether anything with its tag is left. Asks for the instance's label first.
+# FORCE=1 skips the question. It refuses if terraform's state would delete
+# anything else. A DNS record make deploy wrote is deleted first, and this
+# waits until no nameserver returns it. Keep that order. A name must not
+# point at an address this demo gave up: the next holder of the address could
+# answer for it.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=lib.sh
@@ -78,9 +69,8 @@ else
 	[ -f "$TF_DIR/deploy.auto.tfvars" ] \
 		|| die "there is terraform state but no deploy/terraform/deploy.auto.tfvars, which holds the values deploy.sh used and terraform needs. Delete the instance at cloud.linode.com instead."
 
-	# Plan the destroy into a file, look at what is in it, and apply exactly
-	# that file. `terraform destroy` deletes everything the state holds, and a
-	# state copied in from somewhere else can hold more than this demo made.
+	# Plan the destroy into a file, check it, and apply that file. A plain
+	# terraform destroy would delete everything in the state.
 	mkdir -p "$REPO_ROOT/.local"
 	PLAN_FILE="$REPO_ROOT/.local/destroy.tfplan"
 	trap 'rm -f -- "$PLAN_FILE"' EXIT
@@ -131,12 +121,9 @@ EOF
 fi
 
 # ---- the read-only check ----------------------------------------------------
-# Terraform says it deleted what its state knew about. This asks the account.
-# A run interrupted between the apply and the state write leaves a real
-# instance terraform has never heard of, and that is the case worth catching,
-# because it bills by the hour. The API filters by tag, and each row is checked
-# again for the exact tag, so a resource with another tag is never counted, let
-# alone touched.
+# Ask the account, not terraform's state, whether anything with this demo's
+# tag is left. An interrupted run can leave an instance terraform does not
+# know about. Each row is checked for the exact tag.
 log "asking the API whether anything tagged $TAG is left"
 leftovers=0
 for path in /linode/instances /networking/firewalls; do

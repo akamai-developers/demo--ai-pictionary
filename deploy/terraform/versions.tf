@@ -12,7 +12,6 @@ terraform {
   }
 }
 
-# The token is read from LINODE_TOKEN in the environment. It is never written
-# into a file here, and there is no *.tfvars for it. deploy/scripts/lib.sh
-# checks that the variable is set before it runs terraform at all.
+# The token comes from LINODE_TOKEN in the environment. It is never written to
+# a file.
 provider "linode" {}

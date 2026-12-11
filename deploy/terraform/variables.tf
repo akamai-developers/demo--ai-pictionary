@@ -6,8 +6,7 @@ variable "region" {
   default     = "us-ord"
 
   validation {
-    # The shape of a region id only. Which regions sell the plan changes by
-    # the hour, so that is not written down here.
+    # Checks the format only, not whether the region sells the plan.
     condition     = can(regex("^[a-z]{2}-[a-z]+(-[0-9]+)?$", var.region))
     error_message = "region must be a region id such as us-ord or de-fra-2."
   }

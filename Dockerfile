@@ -1,10 +1,5 @@
-# AI Pictionary in one container. With no API key it plays recorded matches.
-#
-#   make up
-#
-# The first stage installs everything and builds. The second keeps only what
-# the server runs: Next.js's standalone output and the files the app reads
-# from disk.
+# AI Pictionary in one image. The first stage builds. The second keeps only
+# what the server runs: Next.js's standalone output and the files it reads.
 
 FROM node:22-slim AS build
 WORKDIR /app
@@ -13,7 +8,6 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-# Standalone output: a server.js plus only the node_modules files it loads.
 RUN NEXT_OUTPUT=standalone npm run build
 
 FROM node:22-slim

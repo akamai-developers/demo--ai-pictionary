@@ -1,23 +1,15 @@
-# One firewall, then one instance behind it. Nothing else.
-#
-# The firewall is made first and the instance is created already attached to
-# it, so the instance is never online without it. If the instance fails to
-# create, what is left is a firewall, which costs nothing and exposes nothing.
-#
-# State is local and gitignored. There is no remote backend, because a demo
-# that needs a bucket before it can deploy is a demo nobody runs.
+# One firewall and one instance behind it. The instance is created already
+# attached to the firewall, so it is never online without it. State is local
+# and gitignored.
 
 locals {
-  # The demo's name, from the one-line file deploy/demo.name. It is the tag on
-  # both resources and the instance's label. Read from a file, not a variable:
-  # deploy/scripts/lib.sh reads the same file, and destroy.sh asks the API
-  # whether anything with this tag is left. A variable here would let a typo
-  # create resources that check cannot see.
+  # The demo's name, from deploy/demo.name: the tag on both resources and the
+  # instance's label. deploy/scripts/lib.sh reads the same file, so the scripts
+  # and Terraform cannot disagree on the tag.
   tag = trimspace(file("${path.module}/../demo.name"))
 
-  # Private mode is one inbound rule, with every admin block in it. Public
-  # mode adds two, because the certificate check has to reach port 80 and
-  # browsers have to reach 443. The key is still required behind both.
+  # Private mode: one inbound rule, SSH from the admin blocks. Public mode adds
+  # ports 80 and 443. The gateway still requires the key.
   ssh_rule = [{
     label    = "ssh-admin"
     protocol = "TCP"
@@ -44,9 +36,8 @@ locals {
 
   user_data = templatefile("${path.module}/../cloud-init/user-data.yaml.tftpl", {
     name = local.tag
-    # The script is a real file so shellcheck can lint it and a person can
-    # read it without a template in the way. It arrives base64 encoded, so
-    # nothing in it needs YAML or Terraform escaping.
+    # A real file, so shellcheck can lint it. It arrives base64 encoded, so it
+    # needs no YAML or Terraform escaping.
     bootstrap_script  = file("${path.module}/../cloud-init/bootstrap.sh")
     ssh_public_key    = trimspace(var.ssh_public_key)
     deploy_user       = var.deploy_user
@@ -61,25 +52,20 @@ resource "linode_instance" "node" {
   image  = var.image
   tags   = [local.tag]
 
-  # The Linode API wants root_pass or authorized_keys when an image is given.
-  # This is the same deploy key, and cloud-init turns root SSH off a minute
-  # later. A generated root password would be a second secret to look after
-  # for no gain.
+  # The API needs root_pass or authorized_keys with an image. This is the same
+  # deploy key. cloud-init turns root SSH off.
   authorized_keys = [trimspace(var.ssh_public_key)]
 
-  # No private networking. Nothing else in the account has any business
-  # reaching this node, and a 192.168.128.0/17 address is one more way in.
+  # No private network address. It would be one more way in.
   private_ip = false
 
   # Attached at creation, so the instance is never online without it.
   # Changing this value later replaces the instance.
   firewall_id = tonumber(linode_firewall.node.id)
 
-  # Interfaces on the configuration profile, so the firewall above governs
-  # the whole instance. With interface_generation = "linode" a firewall binds
-  # to an individual interface instead, and the account-wide default for new
-  # Linodes can change under you. Pinning it keeps the firewall attached
-  # either way.
+  # Legacy interfaces, so the firewall covers the whole instance. With
+  # interface_generation = "linode" a firewall binds to one interface instead.
+  # Pinned, because the account's default for new Linodes can change.
   interface_generation = "legacy_config"
 
   metadata {

@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # Shared helpers for the deploy scripts. Sourced, never run.
-#
-# The rule every function here keeps: the access key and the Linode token are
-# never printed, never logged, and never an argument of a command, where `ps`
-# would show them. They reach curl and ssh on stdin.
+# The access key and the Linode token are never printed, logged, or passed as
+# a command argument. They reach curl and ssh on stdin.
 
 set -euo pipefail
 
@@ -11,45 +9,52 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 TF_DIR="$REPO_ROOT/deploy/terraform"
 
-# Everything a deploy leaves on this machine lives under .local/, which is
-# gitignored: the deploy keypair and this repo's own known_hosts.
+# Deploy files on this machine go under .local/, which is gitignored.
 SSH_DIR="$REPO_ROOT/.local/ssh"
 SSH_KEY="$SSH_DIR/id_ed25519"
 KNOWN_HOSTS="$SSH_DIR/known_hosts"
-# The DNS record make deploy wrote for a hostname, as "zone-id record-id
-# hostname". make destroy deletes that record and no other.
+# The DNS record make deploy wrote: "zone-id record-id hostname". make destroy
+# deletes only that record.
 # shellcheck disable=SC2034
 DNS_NOTE="$REPO_ROOT/.local/dns-record"
 
-# The demo's name, from the one-line file deploy/demo.name. It is the tag on
-# every cloud resource, the instance label, and the directory on the node.
-# Terraform reads the same file, so the two cannot disagree, and destroy.sh
-# never looks for a tag that deploy did not write.
+# The demo's name, from deploy/demo.name. It is the tag on every cloud
+# resource, the instance label, and the directory on the node. Terraform reads
+# the same file.
 DEMO_NAME="$(tr -d '[:space:]' <"$REPO_ROOT/deploy/demo.name")"
 [[ "$DEMO_NAME" =~ ^[a-z][a-z0-9-]{2,30}$ ]] || {
 	printf 'error: deploy/demo.name must be 3 to 31 lower-case letters, digits or dashes, starting with a letter.\n' >&2
 	exit 1
 }
-# The scripts that source this file read these. shellcheck cannot see across a
-# source.
+# Read by the scripts that source this file.
 # shellcheck disable=SC2034
 TAG="$DEMO_NAME"
 # shellcheck disable=SC2034
 NODE_DIR="/opt/$DEMO_NAME"
-# What cloud-init leaves on the node. bootstrap.sh writes "installed" before
-# its reboot, and bootcmd turns that into "ready" on the boot after.
+# Written on the node by cloud-init: "installed" before the reboot, "ready"
+# after it.
 # shellcheck disable=SC2034
 READY_MARKER="/var/lib/$DEMO_NAME/ready"
 # shellcheck disable=SC2034
 BOOTSTRAP_LOG="/var/log/$DEMO_NAME-bootstrap.log"
 
-# Names from this machine's .env that the node's .env needs too, separated by
-# spaces. Add the demo's own settings here. The key, DOMAIN and HF_TOKEN are
-# handled below and do not belong in this list.
+# Settings the node's .env gets from this machine's .env, separated by spaces.
+# Add the demo's own here. Not DEMO_API_KEY, DOMAIN or HF_TOKEN: node_env
+# handles those.
 NODE_SETTINGS="AKAMAI_API_KEY AKAMAI_BASE_URL VISION_MODEL_ID DEMO_MODE EVENT_NAME ADMIN_TOKEN BOOTH_AUTOPLAY"
 
+# Settings the demo cannot run without, separated by spaces. For a demo of a
+# hosted product, that is the product's key. make up and make deploy stop when
+# one is empty or still its .env.example placeholder. List each one in
+# NODE_SETTINGS too, except HF_TOKEN.
+REQUIRED_SETTINGS="AKAMAI_API_KEY"
+# Optional. One NAME=value, in .env or the environment, that turns that check
+# off, for a demo with a stand-in mode. Example: DEMO_MODE=replay. List NAME
+# in NODE_SETTINGS too.
+REQUIRED_UNLESS="DEMO_MODE=replay"
+
 # ---- output -----------------------------------------------------------------
-# Everything goes to stderr, so a function can still return a value on stdout.
+# All to stderr, so stdout stays free for return values.
 
 log() { printf '\033[1m==>\033[0m %s\n' "$*" >&2; }
 note() { printf '    %s\n' "$*" >&2; }
@@ -66,9 +71,8 @@ require_cmd() {
 	done
 }
 
-# A value that goes into the node's .env or into terraform's variables. Both
-# are read by more than one parser, compose, bash and HCL, so only characters
-# all three read the same way are let through.
+# Values that go into the node's .env or terraform's variables. Compose, bash
+# and HCL all parse them, so only characters all three read alike pass.
 is_plain() {
 	[[ "$1" =~ ^[A-Za-z0-9._:/@+-]*$ ]]
 }
@@ -80,8 +84,8 @@ require_plain() {
 
 # ---- .env -------------------------------------------------------------------
 
-# Keep the checked stage, saved plan and generated variables together through
-# confirmation and apply. The kernel releases the lock when the shell exits.
+# One deploy or destroy per checkout at a time. The lock is released when the
+# shell exits.
 lock_lifecycle() {
 	local directory="$REPO_ROOT/.local"
 	[ ! -L "$directory" ] || die ".local must be a directory in this checkout."
@@ -96,37 +100,40 @@ except BlockingIOError:
 		|| die "could not lock this checkout for deploy or destroy."
 }
 
-# Read the repo's .env into the environment. A value already set in the
-# environment wins, so DOMAIN=auto make deploy works for one run, and a
-# LINODE_TOKEN from a shell profile is not clobbered.
-#
-# Only demo settings belong in child processes. The operator's credentials,
-# approval flags, shell settings and tool configuration come from the caller.
+# Load the demo's settings from .env. A value already in the environment wins.
+# For a name on two lines the last counts, as it does for compose. Only the
+# names below and NODE_SETTINGS are loaded. LINODE_TOKEN and tool options come
+# from the caller's shell, never from .env.
 load_env() {
 	local file="$REPO_ROOT/.env"
 	[ -f "$file" ] || return 0
-	local line name value
+	local line name value loaded=""
 	while IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in '' | '#'*) continue ;; esac
 		[[ "$line" == *=* ]] || continue
 		name="${line%%=*}"
 		value="${line#*=}"
-		# Only names that look like environment variables, so a stray line in
-		# .env cannot run anything.
+		# Skip anything that is not a plain variable name.
 		[[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || continue
 		case "$name" in
 		DEMO_API_KEY | GATEWAY_PORT | LINODE_REGION | LINODE_TYPE | GPU_DRIVER_BRANCH | ADMIN_CIDR | DOMAIN | READY_PATH | READY_WAIT_S | APP_WAIT_S | PROBE_PORTS | DNS_WAIT_S) ;;
 		*) case " $NODE_SETTINGS " in *" $name "*) ;; *) continue ;; esac ;;
 		esac
-		[ -n "${!name:-}" ] && continue
+		case " $loaded " in
+		*" $name "*) ;;
+		*)
+			[ -n "${!name:-}" ] && continue
+			loaded="$loaded $name"
+			;;
+		esac
 		export "$name=$value"
 	done <"$file"
 }
 
-# One value from the repo's .env itself, never from the environment. For a
-# setting a shell profile may hold for some other purpose.
+# One value from .env itself, ignoring the environment. A second argument
+# names another file to read.
 env_file_value() {
-	local name="$1" file="$REPO_ROOT/.env" line value=""
+	local name="$1" file="${2:-$REPO_ROOT/.env}" line value=""
 	[ -f "$file" ] || return 0
 	while IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in "$name="*) value="${line#*=}" ;; esac
@@ -134,13 +141,47 @@ env_file_value() {
 	printf '%s' "$value"
 }
 
-# Create .env from the example, because deploy.sh is often the first thing a
-# reader runs.
-#
-# A .env that is already there may be older than a setting: one made before
-# the repo had a deploy path has no LINODE_TYPE. So every setting the example
-# has and .env lacks is added at the end, with the example's value. A line
-# that is there is never changed, and only the names are printed.
+# A setting as compose reads it: the environment first, then .env. HF_TOKEN
+# comes from .env only, as it does for the node.
+setting_value() {
+	local name="$1"
+	if [ "$name" != HF_TOKEN ] && [ -n "${!name:-}" ]; then printf '%s' "${!name}"; else env_file_value "$name"; fi
+}
+
+# The REQUIRED_SETTINGS that are empty or still the .env.example placeholder.
+# Prints nothing when the NAME=value in REQUIRED_UNLESS holds, in the
+# environment or in .env.
+missing_settings() {
+	local name value missing=""
+	if [ -n "$REQUIRED_UNLESS" ] && [ "$(setting_value "${REQUIRED_UNLESS%%=*}")" = "${REQUIRED_UNLESS#*=}" ]; then
+		return 0
+	fi
+	for name in $REQUIRED_SETTINGS; do
+		value="$(setting_value "$name")"
+		if [ -z "$value" ] || [ "$value" = "$(env_file_value "$name" "$REPO_ROOT/.env.example")" ]; then
+			missing="$missing${missing:+ }$name"
+		fi
+	done
+	printf '%s' "$missing"
+}
+
+# Stop when a required setting is missing. Its value is never printed.
+require_settings() {
+	local name
+	for name in $REQUIRED_SETTINGS ${REQUIRED_UNLESS%%=*}; do
+		[ "$name" = HF_TOKEN ] && continue
+		case " $NODE_SETTINGS " in
+		*" $name "*) ;;
+		*) die "deploy/scripts/lib.sh names $name in REQUIRED_SETTINGS or REQUIRED_UNLESS and not in NODE_SETTINGS, so the node would not get it." ;;
+		esac
+	done
+	for name in $(missing_settings); do
+		die "$name is not set, and the demo cannot run without it. Put its value on the $name= line in .env, then run this again.${REQUIRED_UNLESS:+ To run without it, set $REQUIRED_UNLESS in .env.}"
+	done
+}
+
+# Create .env from .env.example if it is missing. If it exists, append any
+# setting the example has and .env lacks. Existing lines are never changed.
 ensure_env_file() {
 	local file="$REPO_ROOT/.env" example="$REPO_ROOT/.env.example" line name added=""
 	[[ ! -L "$file" && ! -L "$example" ]] || die ".env and .env.example must be files in this checkout."
@@ -154,7 +195,7 @@ ensure_env_file() {
 		[[ "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)= ]] || continue
 		name="${BASH_REMATCH[1]}"
 		grep -q "^$name=" "$file" && continue
-		# A last line with no newline would swallow the one added after it.
+		# End the file with a newline before appending.
 		[ -z "$(tail -c 1 "$file")" ] || printf '\n' >>"$file"
 		printf '%s\n' "$line" >>"$file"
 		added="$added $name"
@@ -162,9 +203,9 @@ ensure_env_file() {
 	[ -z "$added" ] || log "added to .env, from .env.example:$added"
 }
 
-# Put NAME=value in the repo's .env, in place of the line for NAME, or at the
-# end when there is none. The value reaches no other process: read and printf
-# are bash builtins, and the temp file is mode 600 from the start.
+# Set NAME=value in .env: replace the line, or append it. The value passes
+# only through bash builtins and a mode-600 temp file, so it reaches no other
+# process.
 set_env_var() {
 	local name="$1" value="$2" file="$REPO_ROOT/.env" tmp line found=""
 	# .env.tmp* is gitignored, so a run killed here leaves nothing to commit.
@@ -185,16 +226,14 @@ set_env_var() {
 	chmod 600 "$file"
 }
 
-# What the gateway accepts as a key: 32 to 128 letters, digits, dash or
-# underscore. Those are safe in a header, a cookie, a link and a .env line.
+# A valid key: 32 to 128 letters, digits, dashes or underscores.
 key_is_valid() {
 	[[ "${1:-}" =~ ^[A-Za-z0-9_-]{32,128}$ ]]
 }
 
-# Reuse the key in .env when it is valid, otherwise make one and write it
-# there. Exports DEMO_API_KEY, and sets KEY_STATE to "reused" or "generated"
-# so the caller can say which without ever seeing the value. Not run in
-# $(...): a key made in a subshell would never reach the caller.
+# Reuse the key in .env if it is valid, otherwise generate one and save it.
+# Exports DEMO_API_KEY and sets KEY_STATE to "reused" or "generated". Do not
+# call it in $(...): the export would be lost.
 # shellcheck disable=SC2034
 KEY_STATE=""
 ensure_api_key() {
@@ -215,9 +254,9 @@ ensure_api_key() {
 	KEY_STATE=generated
 }
 
-# A new key in .env, in place of the one there. make deploy does this for a
-# new node. Akamai Cloud hands addresses out again, so a browser left open on
-# an older node of this demo may now be sending the old key to a stranger.
+# Replace the key in .env. make deploy does this for every new node, because
+# Akamai Cloud reuses IP addresses and an old browser tab may still send the
+# old key to that address.
 rotate_api_key() {
 	require_cmd openssl
 	DEMO_API_KEY="$(openssl rand -hex 32)"
@@ -248,11 +287,9 @@ validate_gateway_settings() {
 	esac
 }
 
-# What the gateway is called in public mode. DOMAIN=auto is the node's own IP
-# address: Let's Encrypt issues a certificate for an address, so no domain
-# and no DNS record are needed. The name Akamai Cloud gives every address,
-# under ip.linodeusercontent.com, is its reverse DNS name. It is not used: it
-# is not yours, and it can change.
+# The gateway's public name. DOMAIN=auto means the node's IP address, with a
+# Let's Encrypt certificate for the address. The reverse DNS name under
+# ip.linodeusercontent.com is not used.
 public_host() {
 	local ip
 	case "${DOMAIN:-}" in
@@ -272,31 +309,26 @@ node_line() {
 	printf '%s=%s\n' "$1" "$2"
 }
 
-# The node's .env, on stdout. It holds the key, so deploy.sh keeps it in a
-# variable and sends it over ssh's stdin, and it lands at mode 600.
+# Print the node's .env. It holds the key, so deploy.sh keeps it in a variable
+# and sends it over ssh's stdin.
 node_env() {
 	local name host
 	key_is_valid "${DEMO_API_KEY:-}" || die "DEMO_API_KEY is missing or not a valid key. Run make env."
 
 	echo "# Written by make deploy from this demo's .env. Mode 600, owned by the deploy user."
 	node_line DEMO_API_KEY "$DEMO_API_KEY"
-	# Compose reads COMPOSE_FILE itself, so every docker compose on the node
-	# runs the stack as it was deployed, one typed by hand included: in public
-	# mode, with the file that opens 80 and 443. It is set in private mode too.
-	# Left to itself, compose would also load a docker-compose.override.yml,
-	# and the files named here are the ones the audit holds to its rules.
+	# COMPOSE_FILE makes every docker compose on the node use these files, and
+	# no docker-compose.override.yml.
 	if [ "$(deploy_mode)" = public ]; then
 		host="$(public_host)"
 		node_line COMPOSE_FILE docker-compose.yml:docker-compose.public.yml
 		node_line DOMAIN "$host"
-		# Which certificate the gateway asks for: one for an address, or
-		# Caddy's usual one for a hostname.
+		# The certificate type: for an IP address, or for a hostname.
 		if [ "${DOMAIN:-}" = auto ]; then node_line TLS_MODE ip; else node_line TLS_MODE default; fi
 	else
 		node_line COMPOSE_FILE docker-compose.yml
 	fi
-	# From .env only. An HF_TOKEN a shell profile exports for other work stays
-	# on this machine.
+	# From .env only, not from the shell's environment.
 	node_line HF_TOKEN "$(env_file_value HF_TOKEN)"
 	for name in $NODE_SETTINGS; do
 		if [ -n "${!name:-}" ]; then
@@ -307,16 +339,15 @@ node_env() {
 
 # ---- addresses --------------------------------------------------------------
 
-# An IPv4 address as one number. 10# so an octet with a leading zero is read
-# as decimal, not octal.
+# An IPv4 address as one number. 10# reads a leading zero as decimal.
 ipv4_int() {
 	local a b c d
 	IFS=. read -r a b c d <<<"$1"
 	printf '%d' $(((10#$a << 24) | (10#$b << 16) | (10#$c << 8) | 10#$d))
 }
 
-# Is the IPv4 address inside the CIDR block? Plain bash, because this runs on
-# a Mac too, where there is no ipcalc to count on.
+# True if the address is inside the CIDR block. Plain bash: macOS has no
+# ipcalc.
 ip_in_cidr() {
 	local ip="$1" cidr="$2" bits mask
 	bits="${cidr#*/}"
@@ -326,9 +357,8 @@ ip_in_cidr() {
 
 # ---- ssh --------------------------------------------------------------------
 
-# A keypair that belongs to this repo and nothing else. Never one from ~/.ssh:
-# this one has no passphrase so the scripts can run unattended, and that is
-# only acceptable for a key that reaches one demo node.
+# A keypair for this repo only, never one from ~/.ssh. It has no passphrase,
+# so the scripts can run unattended.
 ensure_ssh_key() {
 	mkdir -p "$SSH_DIR"
 	chmod 700 "$SSH_DIR"
@@ -340,12 +370,9 @@ ensure_ssh_key() {
 	chmod 600 "$SSH_KEY"
 }
 
-# Fills SSH_OPTS. An array set by a function, not printed and read back with
-# mapfile, because macOS ships bash 3.2 and mapfile arrived in bash 4.
-# accept-new learns the node's host key on the first connection, into this
-# repo's own known_hosts, and refuses a different key after that. The path is
-# quoted inside the option because ssh splits it on spaces, and a repo can
-# live in a directory with a space in its name.
+# Fills SSH_OPTS. Set here, not read with mapfile, because macOS has bash 3.2.
+# accept-new saves the node's host key on first connect and refuses a
+# different one later. The path is quoted because ssh splits options on spaces.
 SSH_OPTS=()
 set_ssh_opts() {
 	SSH_OPTS=(
@@ -358,24 +385,20 @@ set_ssh_opts() {
 	)
 }
 
-# Run a command on the node. Anything on stdin is forwarded, which is how the
-# node's .env is written without the key touching a command line.
+# Run a command on the node. stdin is forwarded.
 ssh_node() {
 	local ip user
-	# A caller that already knows the address and the user sets NODE_IP and
-	# NODE_USER. Otherwise terraform is asked, which takes a second each time.
+	# NODE_IP and NODE_USER, if set, save two terraform calls.
 	ip="${NODE_IP:-$(node_ip)}"
 	user="${NODE_USER:-$(tf_output deploy_user)}"
 	set_ssh_opts
-	# The command expands on this side before ssh sends it, which is what every
-	# caller wants: each builds the remote command as one deliberate string.
+	# The command is expanded here, before ssh sends it. Callers rely on that.
 	# shellcheck disable=SC2029
 	ssh "${SSH_OPTS[@]}" "$user@$ip" "$@"
 }
 
-# What to say when ssh ends with 255, its own failure: it could not connect,
-# or it lost the connection. The usual cause is a new network: the person who
-# deployed is somewhere else now.
+# The hint for ssh exit 255, which means no connection. Usually the deployer
+# changed networks.
 ssh_blocked_hint() {
 	warn "ssh could not reach $1, or lost the connection."
 	note "the firewall lets SSH in only from the address make deploy ran from."
@@ -402,8 +425,8 @@ node_ip() {
 	printf '%s' "$NODE_IP"
 }
 
-# Relative to the repo root so even a checkout with a long name fits in an
-# OpenSSH Unix socket path. The directory belongs to this checkout (0700).
+# Relative to the repo root, so it fits the length limit of a Unix socket
+# path. Callers cd to REPO_ROOT first.
 tunnel_socket() { printf '.local/ssh/gateway-%s-%s.sock' "$1" "${GATEWAY_PORT:-8443}"; }
 
 has_state() {
@@ -413,8 +436,8 @@ has_state() {
 	[ -n "$resources" ]
 }
 
-# The instance in terraform's state as "id address", or nothing when there is
-# none. Needs `terraform init` first.
+# The instance in terraform's state as "id address", or nothing. Needs
+# terraform init.
 node_in_state() {
 	tf show -json -no-color 2>/dev/null | jq -r '
 		.values.root_module.resources[]?
@@ -424,17 +447,14 @@ node_in_state() {
 
 # ---- the Linode API ---------------------------------------------------------
 
-# Nothing here creates, changes or deletes a cloud resource without a token
-# the reader put in their own shell.
 require_token() {
 	[ -n "${LINODE_TOKEN:-}" ] || die "LINODE_TOKEN is not set. Export it in your shell, not in .env. Terraform reads it from the environment."
 }
 
-# The API root. A test points it at a stand-in. Nothing else changes it.
+# The API root. Tests point it at a stand-in.
 LINODE_API_BASE="${LINODE_API_BASE:-https://api.linode.com/v4}"
 
-# A read-only call: the token check before an apply, the price, and the count
-# of what destroy left. Extra arguments go to curl. The token reaches curl on
+# A read-only API call. Extra arguments go to curl. The token goes to curl on
 # stdin as a config line, never in its arguments.
 linode_api() {
 	local path="$1"
@@ -444,8 +464,7 @@ linode_api() {
 		| curl -q --config - -sf --max-time 30 "$@" "${LINODE_API_BASE}${path}"
 }
 
-# What a plan costs an hour in a region, from the price list. Some regions
-# have their own price, and the plain one is the fallback.
+# A plan's hourly price in a region. Falls back to the base price.
 plan_price() {
 	local type="$1" region="${2:-}"
 	linode_api "/linode/types/$type" | jq -r --arg region "$region" '
@@ -454,15 +473,15 @@ plan_price() {
 }
 
 # ---- DNS, for a hostname ----------------------------------------------------
-# DOMAIN=demo.example.com needs example.com in DNS Manager, in the account
-# the token belongs to. make deploy writes one A record there and make destroy
-# deletes it. Nothing here touches a record this checkout did not make.
+# DOMAIN=demo.example.com needs example.com in DNS Manager in this account.
+# make deploy writes one A record and make destroy deletes it. No other record
+# is touched.
 
 # The nameservers every DNS Manager zone is served from.
 DNS_NAMESERVERS="ns1.linode.com ns2.linode.com ns3.linode.com ns4.linode.com ns5.linode.com"
 
-# A call that changes one DNS record. The body holds a name and an address,
-# no secret, so it may be an argument. The answer is on stdout.
+# Create or change one DNS record. The body holds no secret, so it may be an
+# argument.
 linode_api_send() {
 	local method="$1" path="$2" json="$3"
 	require_cmd curl
@@ -502,9 +521,8 @@ dns_records_named() {
 		| "\(.id) \(.type) \(.target)"'
 }
 
-# The A records one nameserver gives for a name, one to a line. The question
-# goes to the nameserver itself, so no resolver in between remembers an old
-# answer. dig when it is installed, otherwise a few lines of Python.
+# The A records one nameserver gives for a name, one per line. Asks the
+# nameserver directly, so no cached answer. Uses dig, or Python without it.
 dns_ask() {
 	local host="$1" ns="$2"
 	if command -v dig >/dev/null 2>&1; then
@@ -557,9 +575,8 @@ dns_live_count() {
 
 # ---- the gateway ------------------------------------------------------------
 
-# Where this machine reaches the gateway. https://<host> in public mode.
-# Otherwise localhost on GATEWAY_PORT: the local stack, or the tunnel to the
-# node. One of the two is on that port at a time.
+# The gateway's address from this machine: https://<host> in public mode,
+# otherwise localhost:GATEWAY_PORT, which is the local stack or the tunnel.
 node_gateway() {
 	local host
 	if [ "$(deploy_mode)" = public ]; then
@@ -573,18 +590,15 @@ node_gateway() {
 GATEWAY_CURL=(curl -q --noproxy '*')
 
 # curl through the gateway with the key. The key goes in on stdin as a curl
-# config line, so it is never in argv, never in the shell history, and never
-# in a log line. printf is a bash builtin, so it does not fork either.
+# config line, so it is never in argv, the shell history, or a log.
 keyed_curl() {
 	key_is_valid "${DEMO_API_KEY:-}" || die "DEMO_API_KEY is missing or not a valid key. Run make env."
 	printf 'header = "Authorization: Bearer %s"\n' "$DEMO_API_KEY" | "${GATEWAY_CURL[@]}" --config - "$@"
 }
 
-# How the node reaches its own gateway: Caddy on its loopback 8443 in private
-# mode. In public mode Caddy listens on 443 with a certificate for the host,
-# so the request names that host, a hostname or the node's address, and is
-# sent to the loopback with --connect-to rather than trusting whatever DNS
-# says.
+# The gateway's address from the node itself. Private: loopback 8443. Public:
+# port 443 with the host's certificate, sent to loopback with --connect-to so
+# DNS is not trusted.
 node_url_args() {
 	local path="$1" host
 	if [ "$(deploy_mode)" = public ]; then
@@ -595,9 +609,8 @@ node_url_args() {
 	fi
 }
 
-# The status code the node's own gateway gives one path with the key. The key
-# travels on the remote curl's stdin, so it is in neither the ssh command line
-# nor the node's process list.
+# The status code the node's gateway gives a path with the key. The key goes
+# to the remote curl on stdin.
 node_status() {
 	local path="$1"
 	printf 'header = "Authorization: Bearer %s"\n' "$DEMO_API_KEY" \

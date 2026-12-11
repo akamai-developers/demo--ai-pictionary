@@ -14,7 +14,7 @@ updates. It runs on your own machine, or on one Akamai Cloud instance.
 | **Akamai Cloud products** | Akamai Inference: 11 drawing models, a vision model, an embedding model. Deployed: one Linode instance and a Cloud Firewall |
 | **Stack** | Next.js 16, React 19, SQLite, Caddy, Docker Compose, Terraform |
 | **Run it locally** | Docker on your own machine, and an Akamai Inference API key |
-| **Deploy time** | Akamai Cloud deployment unverified |
+| **Deploy time** | About 7 minutes, measured 2026-12-11 |
 | **Cost** | A live match is 5 requests on your Inference key. Deployed, the node is 0.036 USD an hour |
 | **Access** | One generated key, on your machine and on the node |
 
@@ -46,8 +46,7 @@ flowchart LR
    against the prompt.
 6. **SQLite.** It stores each live match and the leaderboard.
 
-With no key, or when the API fails, it plays matches recorded earlier on
-Akamai Inference.
+If the API fails, it plays matches recorded earlier on Akamai Inference.
 
 ## Prerequisites
 
@@ -76,7 +75,8 @@ make check    # proves the key is enforced
 make down     # stops it
 ```
 
-The first `make up` compiles the gateway.
+The first `make up` compiles the gateway. `make up` stops without the key,
+unless `.env` says `DEMO_MODE=replay`, which plays recorded matches.
 
 ## Deploy to Akamai Cloud
 
@@ -123,10 +123,10 @@ stored matches included, then asks the API whether anything tagged
 
 ## Security and limits
 
-**Demo. Not for production.** Tested on 2026-12-10: the unit tests on Node
-22, and `make up` and `make check` on Docker 29.1.3. The node is a
-`g6-standard-2` in `us-ord`, 0.036 USD an hour. `make deploy` has not run
-from this repo yet.
+**Demo. Not for production.** Tested on 2026-12-11: the unit tests on Node
+22, `make up` and `make check` on Docker 29.1.3, and `make deploy`,
+`make check` and `make destroy` on a `g6-standard-2` in `us-ord`, 0.036 USD
+an hour.
 
 What guards it:
 
@@ -140,7 +140,6 @@ What it does not have:
 
 - No accounts. Everyone with the key has the same access.
 - No spending limit of its own. At most 8 live matches start in a minute.
-  `DEMO_MODE=replay` spends nothing.
 - No backups, and one node.
 - A signed-in browser sends the key cookie to every port on `localhost`.
   Use a private window.

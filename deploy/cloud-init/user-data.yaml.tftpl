@@ -1,27 +1,23 @@
 #cloud-config
-# Rendered by deploy/terraform/main.tf and handed to the instance through the
-# Metadata service. Everything that is more than three lines of shell lives in
-# bootstrap.sh, which arrives base64 encoded so no escaping is needed in
-# either direction: this file is a Terraform template, so a literal $${...}
-# here would be read as an interpolation.
+# Rendered by deploy/terraform/main.tf and given to the instance through the
+# Metadata service. bootstrap.sh arrives base64 encoded, so it needs no
+# escaping in this Terraform template.
 #
 # Boot 1: users, sshd config, bootstrap.sh, then reboot.
 # Boot 2: bootcmd sees the "installed" marker and writes "ready".
-# deploy.sh waits for "ready".
 
 hostname: ${name}
 manage_etc_hosts: true
 
-# Created before the users module runs, so ${deploy_user} can be put in it
-# before Docker's own postinst would have made it.
+# The docker group, created before the users module needs it.
 groups:
   - docker
 
 users:
   - name: ${deploy_user}
     shell: /bin/bash
-    # docker runs the stack. sudo is for reading the logs when something goes
-    # wrong. Membership of docker is root on this box either way.
+    # docker to run the stack, sudo to read logs. Membership of docker is
+    # root on this node either way.
     groups: [docker, sudo]
     sudo: "ALL=(ALL) NOPASSWD:ALL"
     lock_passwd: true
@@ -33,13 +29,12 @@ ssh_pwauth: false
 disable_root: true
 
 package_update: true
-# Left off on purpose. A full upgrade on first boot adds minutes to a cold
-# start and can pull in a kernel a GPU driver then has to build against.
+# Off on purpose. A full upgrade adds minutes to first boot and can bring a
+# kernel the GPU driver then has to build against.
 package_upgrade: false
 
 write_files:
-  # sshd hardening. Ubuntu 24.04 reads this directory from the main config,
-  # and a drop-in is easier to audit than a patched sshd_config.
+  # sshd hardening, as a drop-in file. Ubuntu 24.04 reads this directory.
   - path: /etc/ssh/sshd_config.d/10-${name}.conf
     permissions: "0644"
     owner: root:root
@@ -61,9 +56,8 @@ write_files:
     encoding: b64
     content: ${base64encode(bootstrap_script)}
 
-# Runs on every boot, before runcmd and before the network is up. On boot 1
-# the marker does not exist yet, so nothing happens. On boot 2 it does, and
-# that is the signal deploy.sh waits for.
+# Runs on every boot. On boot 2 the "installed" marker exists, and this
+# writes "ready".
 bootcmd:
   - [
       sh,
@@ -75,8 +69,7 @@ runcmd:
   - [systemctl, restart, ssh]
   - [/usr/local/sbin/${name}-bootstrap.sh, "${name}", "${deploy_user}", "${gpu_driver_branch}"]
 
-# One reboot, always. A GPU driver's kernel module has to displace nouveau,
-# and a node without a GPU takes the same path so there is one flow to test.
+# Always one reboot. A GPU driver needs it, and CPU nodes take the same path.
 power_state:
   mode: reboot
   condition: true

@@ -1,31 +1,15 @@
 #!/usr/bin/env bash
-# Stand up the node on Akamai Cloud and start the stack. Safe to run again.
-#
-#   make deploy
-#
-# What it does, in order:
-#   1. preflight: the tools, the token, the static safety checks, and a copy
-#      of the files the node will get, checked again as it lies
-#   2. a deploy keypair in .local/ssh, and an access key in .env
-#   3. terraform plan, a look at everything the plan would touch, the price,
-#      and one question before anything is created or changed
-#   4. terraform apply: one instance and one firewall, both tagged with the
-#      demo's name. A new node gets a new access key. When DOMAIN is a
-#      hostname, its DNS record is written in this account's DNS Manager
-#   5. wait for ssh, then for cloud-init's reboot
-#   6. send that copy to the node, and write the node's .env at mode 600
-#   7. docker compose up, then prove the gateway refuses a request with no
-#      key, and only then wait for the app to answer with the key. The node
-#      stops the stack by itself if that proof never arrives
-#
-# The node bills by the hour from step 4 until make destroy.
+# make deploy: create the node on Akamai Cloud and start the stack. Safe to
+# run again. The steps: 1 preflight, 2 keys, 3 terraform plan and one
+# question, 4 terraform apply, 5 wait for the node, 6 copy the files, 7 start
+# the stack and prove the gateway. The node bills from step 4 until make
+# destroy.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-# How long to wait for each stage. The GPU driver install plus a reboot is the
-# long one.
+# How long to wait for ssh and for cloud-init, in seconds.
 SSH_WAIT_S="${SSH_WAIT_S:-600}"
 BOOTSTRAP_WAIT_S="${BOOTSTRAP_WAIT_S:-1800}"
 
@@ -45,20 +29,17 @@ require_cmd terraform ssh rsync curl openssl ssh-keygen jq python3
 lock_lifecycle
 ensure_env_file
 load_env
+require_settings
 require_token
 
-# The static safety checks. A port published to the world, a firewall that
-# does not drop by default, or a key committed by mistake stops the deploy
-# here, before anything exists to expose.
+# The static safety checks: stop before anything is created if a port is open
+# to the world, the firewall does not drop by default, or a key is committed.
 python3 "$SCRIPT_DIR/safety.py" --quiet "$REPO_ROOT" >&2 \
 	|| die "the safety checks failed. The lines above say what to fix. Nothing was created."
 
-# The files the node will get are copied aside now, and the copy is checked
-# again as it lies. Step 6 sends that copy, however long the node takes to
-# come up and whatever changes in the repo meanwhile. So what reaches the
-# node is what was checked. Only files git lists are copied: a file that a
-# nested .gitignore or your own global one hides was never read, so it is
-# never sent.
+# Copy the files for the node aside, and check the copy too. Step 6 sends
+# that copy, so what reaches the node is what was checked. Only files git
+# lists are copied.
 STAGE_DIR="$REPO_ROOT/.local/stage"
 PLAN_FILE="$REPO_ROOT/.local/deploy.tfplan"
 trap 'rm -rf -- "$STAGE_DIR"; rm -f -- "$PLAN_FILE"' EXIT
@@ -74,8 +55,7 @@ python3 "$SCRIPT_DIR/safety.py" --quiet --staged "$STAGE_DIR" >&2 \
 STAGE_SUM="$(python3 "$SCRIPT_DIR/safety.py" --digest "$STAGE_DIR")"
 note "safety checks passed, on the repo and on the copy the node will get"
 
-# A read-only call. If the token is wrong, find out now rather than after
-# terraform has half-built something.
+# Check the token now, with a read-only call, before terraform starts.
 linode_api /profile >/dev/null \
 	|| die "the Linode API refused LINODE_TOKEN. Check the token, and that it can read and write Linodes and Firewalls."
 note "LINODE_TOKEN works"
@@ -88,7 +68,7 @@ READY_PATH="${READY_PATH:-/}"
 READY_WAIT_S="${READY_WAIT_S:-600}"
 MODE="$(deploy_mode)"
 [ -n "$TYPE" ] || die "LINODE_TYPE is empty in .env. Set it to a plan, for example g6-standard-2."
-# By the names .env gives them, so a refusal names the line to fix.
+# Named as in .env, so an error names the line to fix.
 require_plain LINODE_REGION "$REGION"
 require_plain LINODE_TYPE "$TYPE"
 require_plain GPU_DRIVER_BRANCH "$GPU_DRIVER_BRANCH"
@@ -106,9 +86,8 @@ if [ -f "$DNS_NOTE" ]; then
 	[[ "$note_zone" =~ ^[0-9]+$ && "$note_rec" =~ ^[0-9]+$ ]] || note_rec=""
 fi
 
-# A hostname has to belong to a zone in this account's DNS Manager, because
-# this script writes its record. Found out now, before anything exists. A
-# record with that name that this checkout did not make is never overwritten.
+# A hostname must belong to a zone in this account's DNS Manager. Check it
+# now. A record this checkout did not make is never overwritten.
 DNS_ZONE_ID=""
 DNS_ZONE_NAME=""
 DNS_NAME=""
@@ -135,9 +114,8 @@ if [ "$MODE" = public ] && [ "$DOMAIN" != auto ]; then
 	done <<<"$found"
 	note "the zone $DNS_ZONE_NAME is in this account. The record for $DOMAIN is written there once the node has an address."
 fi
-# Every setting the node's .env will get, looked at now. Step 6 writes that
-# file, and by then the node exists and bills by the hour. The value is never
-# printed: one of them may be a key.
+# Check every setting the node's .env will get, before the node exists. The
+# values are never printed: one may be a key.
 for name in HF_TOKEN $NODE_SETTINGS; do
 	if [ "$name" = HF_TOKEN ]; then value="$(env_file_value HF_TOKEN)"; else value="${!name:-}"; fi
 	is_plain "$value" \
@@ -154,13 +132,9 @@ note "ssh key .local/ssh/id_ed25519"
 ensure_api_key
 note "DEMO_API_KEY $KEY_STATE, in .env"
 
-# The addresses allowed to reach port 22: ADMIN_CIDR from .env, one or more
-# IPv4 blocks separated by commas, or else this machine's public address as a
-# /32. Akamai's own echo service says which, over IPv4 because the rule is
-# IPv4. It is asked even when .env pins ADMIN_CIDR, because every ssh below
-# comes from this machine: a list with no block for it is a firewall that
-# drops this script's own connections, found out ten minutes into a node that
-# bills by the hour.
+# Who may reach port 22: ADMIN_CIDR from .env, or this machine's public IPv4
+# address as a /32. The address is looked up either way, because ADMIN_CIDR
+# must include this machine or its own ssh would be dropped.
 detected="$(curl -4 -sf --max-time 10 https://whatismyip.akamai.com || true)"
 [[ "$detected" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || detected=""
 ADMIN_BLOCKS=()
@@ -171,7 +145,7 @@ if [ -z "${ADMIN_CIDR:-}" ]; then
 	ADMIN_BLOCKS=("$ADMIN_CIDR")
 	note "ADMIN_CIDR $ADMIN_CIDR, detected. Put it in .env to pin it."
 else
-	# A space after a comma is a habit, not an error.
+	# Allow a space after a comma.
 	ADMIN_CIDR="${ADMIN_CIDR// /}"
 	require_plain ADMIN_CIDR "${ADMIN_CIDR//,/}"
 	IFS=, read -r -a ADMIN_BLOCKS <<<"$ADMIN_CIDR"
@@ -218,11 +192,9 @@ confirm() {
 	[ "$answer" = yes ] || die "that was not yes. Nothing was changed."
 }
 
-# Written rather than passed with -var, for three reasons: destroy.sh needs the
-# same values and two of them have no default, a reader can run terraform plan
-# by hand in deploy/terraform and see the real plan, and a rerun with the same
-# .env is a plan with no changes. It is gitignored by the *.tfvars rule. None
-# of it is secret: a public key, the admin addresses and four settings.
+# Variables go in a file, not -var: destroy.sh needs the same values, and a
+# rerun with the same .env plans no changes. The file is gitignored and holds
+# no secret.
 if [ "$MODE" = public ]; then public_hcl=true; else public_hcl=false; fi
 cat >"$TF_DIR/deploy.auto.tfvars" <<EOF
 # Written by deploy/scripts/deploy.sh from .env. Edit .env, not this file.
@@ -245,9 +217,8 @@ case "$plan_status" in
 0 | 2) ;;
 *)
 	printf '%s\n' "$plan_text" >&2
-	# The lock file holds one hash of the provider for each platform. On a
-	# platform it has none for, terraform installs the provider and then
-	# refuses it, with these words.
+	# The lock file needs a provider hash for this platform. Without one,
+	# terraform fails with this message.
 	case "$plan_text" in
 	*"does not match any of the checksums recorded in the dependency lock file"*)
 		warn "the provider lock file has no hash for this machine's platform. Run this once, then make deploy again:"
@@ -258,16 +229,18 @@ case "$plan_status" in
 	;;
 esac
 
+# Check the plan's firewall and instance settings, even when nothing changes.
+if ! tf show -json "$PLAN_FILE" | python3 -I "$SCRIPT_DIR/safety.py" --check-plan "$MODE" "$ADMIN_CIDR" "$REGION" "$TYPE"; then
+	die "could not read terraform's plan or verify its firewall and instance settings. Nothing was applied or uploaded."
+fi
+
 applied=1
 if [ "$plan_status" = 0 ]; then
 	note "terraform has nothing to change"
 else
-	# Everything the saved plan would touch, one line each: the address, what
-	# happens to it, the id it has now, and whether it carries this demo's tag.
-	# This kit makes one instance and one firewall. A state that came from
-	# somewhere else can hold more, and applying the plan would change or
-	# delete that too. So anything else in the plan stops the deploy here, the
-	# same way make destroy stops.
+	# List what the plan would touch: address, action, current id, and whether
+	# it has this demo's tag. Anything but this demo's instance and firewall
+	# stops the deploy, as in make destroy.
 	plan_rows="$(tf show -json "$PLAN_FILE" | jq -r --arg tag "$TAG" '
 		if (.format_version | type) != "string" or ((.resource_changes // []) | type) != "array"
 		then error("unrecognized Terraform plan") else (.resource_changes // [])[] end
@@ -290,7 +263,7 @@ else
 		printf '%s\n' "$strangers" | awk -F'\t' '{ printf "      %s  %s  id %s  %s\n", $1, $2, $3, $4 }' >&2
 		die "nothing was created or changed. make deploy makes one instance and one firewall, both tagged $TAG, and this plan would do more. Check deploy/terraform/terraform.tfstate."
 	fi
-	# What the plan deletes, said in plain words before the question.
+	# What the plan deletes, shown before the question.
 	doomed="$(printf '%s\n' "$plan_rows" | awk -F'\t' 'NF && $2 ~ /delete/ { printf "  %s  id %s  is deleted%s\n", $1, $3, ($2 ~ /create/ ? " and made again" : "") }')"
 
 	price="$(plan_price "$TYPE" "$REGION")"
@@ -310,9 +283,8 @@ About to create on Akamai Cloud:
 EOF
 		confirm 'Type yes to create them: '
 	else
-		# A node is already there, so say what a rerun would do to it before it
-		# does it. A bigger plan costs more. "must be replaced" deletes the
-		# node and its disk.
+		# A node exists. Show what this run would change. "must be replaced"
+		# deletes the node and its disk.
 		cat >&2 <<EOF
 
 A node is already deployed, and this run would change it:
@@ -331,26 +303,18 @@ fi
 rm -f "$PLAN_FILE"
 after="$(node_in_state)"
 
-# Akamai Cloud hands out addresses again. Destroy a node and deploy another,
-# and the new one can land on the address the old one had, with a different
-# host key, and then every script here stops with REMOTE HOST IDENTIFICATION
-# HAS CHANGED.
-#
-# So when this apply made the instance, or replaced it, forget the address
-# before the first connection. A rerun against the same instance keeps the key
-# it learned the first time. This runs even when the apply failed, because an
-# apply can make the instance and then fail on something else. .local/ssh/
-# known_hosts is this repo's own file. Your ~/.ssh/known_hosts is never
-# touched.
+# Akamai Cloud reuses IP addresses, so a new node can get an address whose
+# old host key is in .local/ssh/known_hosts. When the instance is new or
+# replaced, forget that address first. This runs even if the apply failed.
+# ~/.ssh/known_hosts is never touched.
 if [ -n "$after" ] && [ "$after" != "$before" ]; then
 	new_ip="${after#* }"
 	if [ -f "$KNOWN_HOSTS" ] && ssh-keygen -F "$new_ip" -f "$KNOWN_HOSTS" >/dev/null 2>&1; then
 		ssh-keygen -R "$new_ip" -f "$KNOWN_HOSTS" >/dev/null 2>&1
 		note "forgot the host key for $new_ip. The instance is new, and an older node had its address."
 	fi
-	# A new node gets a new key, unless this run made the key a moment ago.
-	# The address may have been another node's an hour ago, and this demo's
-	# last address may now be a stranger's, with a browser still open on it.
+	# A new node gets a new key, unless this run just made one. The old
+	# address may now belong to someone else.
 	if [ "$KEY_STATE" != generated ]; then
 		[ "$DEMO_API_KEY" = "$(env_file_value DEMO_API_KEY)" ] \
 			|| warn "this shell exports a DEMO_API_KEY of its own, and it wins over .env. Run unset DEMO_API_KEY after this: the key in .env is about to change."
@@ -362,15 +326,13 @@ fi
 
 IP="$(node_ip)"
 NODE_USER="$(tf_output deploy_user)"
-# ssh_node reads these two, so the waits below do not start terraform twice
-# for every command they send.
+# ssh_node reads these two, which saves two terraform calls per command.
 NODE_IP="$IP"
 log "node $(tf_output label) at $IP, $TYPE in $(tf_output region)"
 if [ "$MODE" = public ]; then
 	PUBLIC_HOST="$(public_host)"
 fi
-# A record this checkout made for a name it no longer uses still points at
-# this node. Delete it before anything else is written.
+# Delete the record this checkout made for a hostname it no longer uses.
 if [ -n "$note_rec" ] && { [ "$MODE" != public ] || [ "$DOMAIN" = auto ] || [ "$note_host" != "$DOMAIN" ]; }; then
 	code="$(linode_api_delete "/domains/$note_zone/records/$note_rec")" || code=""
 	case "$code" in
@@ -385,9 +347,8 @@ if [ "$MODE" = public ]; then
 	if [ "$DOMAIN" = auto ]; then
 		note "public address: https://$PUBLIC_HOST, the node's own address. Its certificate lasts six days and renews itself."
 	else
-		# The gateway asks for its certificate when the stack starts, and
-		# Let's Encrypt looks the name up. So the record goes in first, and
-		# this waits until every nameserver gives it out.
+		# Let's Encrypt looks the name up when the stack starts. Write the
+		# record first, and wait until every nameserver returns it.
 		wrote="$DNS_OWN_REC"
 		if [ -z "$DNS_OWN_REC" ]; then
 			wrote="$(linode_api_send POST "/domains/$DNS_ZONE_ID/records" "{\"type\": \"A\", \"name\": \"$DNS_NAME\", \"target\": \"$IP\", \"ttl_sec\": 300}" | jq -r '.id // empty')" || wrote=""
@@ -425,10 +386,8 @@ done
 note "ssh is up"
 stage_done ssh
 
-# cloud-init installs Docker (and the GPU driver when asked), writes the
-# "installed" marker, then reboots. bootcmd turns that into "ready" on the next
-# boot. Waiting for "ready" rather than for cloud-init to finish is what keeps
-# this from copying the repo onto a box that is about to go down.
+# cloud-init installs Docker, and the GPU driver if asked, then reboots. Wait
+# for the "ready" marker from the boot after, not for cloud-init to finish.
 stage "waiting for cloud-init and its reboot (up to $((BOOTSTRAP_WAIT_S / 60)) min)"
 deadline=$((SECONDS + BOOTSTRAP_WAIT_S))
 until ssh_node "test -f $READY_MARKER" 2>/dev/null; do
@@ -458,15 +417,11 @@ stage "copying the repo to $NODE_DIR"
 set_ssh_opts
 # rsync splits -e on spaces and keeps what is quoted, so each option is quoted.
 rsh="ssh$(printf " '%s'" "${SSH_OPTS[@]}")"
-# The copy set aside and checked in step 1 is what goes to the node. It is not
-# made again here: the repo may have changed while the node came up, and
-# nothing checked that. If the copy itself changed, the deploy stops.
+# Send the copy that step 1 checked. If it changed since, stop.
 [ "$(python3 "$SCRIPT_DIR/safety.py" --digest "$STAGE_DIR" 2>/dev/null || true)" = "$STAGE_SUM" ] \
 	|| die "the files set aside for the node in .local/stage changed after they were checked, so they were not sent. The node is up and billing: run make deploy again, or make destroy."
-# --delete removes what is no longer in the repo, so a deploy cannot leave a
-# stale file behind. The excludes are not what keeps secrets here, the stage
-# is. They are what keeps rsync from deleting files that live only on the
-# node: its own .env, and anything the stack wrote that git ignores.
+# --delete removes files no longer in the repo. The excludes keep rsync from
+# deleting files that exist only on the node: its .env and ignored data.
 rsync -az --delete -e "$rsh" \
 	--exclude=.git/ \
 	--exclude=.env --exclude=.local/ \
@@ -475,8 +430,7 @@ rsync -az --delete -e "$rsh" \
 	"$STAGE_DIR/" "$NODE_USER@$IP:$NODE_DIR/"
 rm -rf "$STAGE_DIR"
 
-# Built in a variable, not a file, and sent over ssh's stdin. A setting
-# node_env refuses stops the run here, before the node's .env is touched.
+# The node's .env is built in a variable and sent over ssh's stdin.
 body="$(node_env)"
 printf '%s\n' "$body" | ssh_node "umask 077 && cat > $NODE_DIR/.env.tmp && mv $NODE_DIR/.env.tmp $NODE_DIR/.env"
 body=""
@@ -487,10 +441,8 @@ stage_done "copy"
 
 stage "starting the stack"
 
-# From here on, however this script ends, the stack is stopped again unless
-# the gateway was proven to refuse a request with no key: a failed check, a
-# failed command, or ctrl-c. A deploy that fails must not leave something
-# running that nobody checked.
+# From here, if the script ends before the gateway is proven to refuse a
+# request with no key, the stack is stopped again.
 GATE_PROVEN=0
 attempt="$(openssl rand -hex 16)"
 node_guard() { ssh_node "cd $NODE_DIR && bash deploy/scripts/guard.sh $1 $attempt ${2:-}" >&2; }
@@ -502,18 +454,17 @@ stop_unless_proven() {
 }
 trap stop_unless_proven EXIT
 
-# The node arms rollback before Compose runs. Its clock starts after the
-# build and restart, even if this SSH connection disappears during startup.
+# The node starts its own rollback timer before Compose runs, in case this
+# SSH connection is lost. The countdown begins after the build and restart.
 node_guard start "$((READY_WAIT_S + 120))"
 
-# The status the node's own gateway gives a path with no key at all.
+# The status the node's gateway gives a path with no key.
 anonymous_status() {
 	ssh_node "curl -q --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 20 $(node_url_args "$1")" </dev/null 2>/dev/null || true
 }
 
-# First the gate, before the app is even asked for. /livez is the gateway's
-# own answer, so a 200 means it is up, and in public mode that its certificate
-# has arrived.
+# The gate first. /livez is the gateway's own answer: 200 means it is up and,
+# in public mode, has its certificate.
 log "waiting for the gateway (up to $((READY_WAIT_S / 60)) min)"
 deadline=$((SECONDS + READY_WAIT_S))
 until [ "$(anonymous_status /livez)" = 200 ]; do
@@ -530,8 +481,7 @@ open_code="$(anonymous_status "$READY_PATH")"
 if [ "$open_code" != 401 ]; then
 	die "$READY_PATH answered ${open_code:-nothing} with no key, and it has to answer 401. The gateway is not doing its job. The node is still up and billing: fix docker-compose.yml and run make deploy again, or run make destroy."
 fi
-# Tell the node, so its timer leaves the stack running. If this fails, the
-# stack is stopped: by the trap when ssh still works, by the timer when not.
+# Tell the node the gate is proven, so its timer leaves the stack running.
 node_guard confirm \
 	|| die "the gateway refused a request with no key, and then the node could not be told so. The stack is being stopped. Run make deploy again."
 GATE_PROVEN=1

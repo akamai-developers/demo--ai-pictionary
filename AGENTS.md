@@ -31,6 +31,7 @@ one access key. The app publishes no port.
   They create and delete billed cloud resources.
 - Only the gateway publishes a port, on `127.0.0.1`. No `ports:` on the
   `app` service, and no `env_file:`, which would hand it the access key.
+  The app gets each setting by its bare name under `environment:`.
   `-H 127.0.0.1` stays in the `dev` and `start` scripts.
   `tests/unit/repo-guards.test.ts` fails without these.
 - Do not add a page, a QR code, or a setting that lets another machine reach
@@ -71,7 +72,9 @@ one access key. The app publishes no port.
 
 `package.json` lists every other script, and each file in `scripts/` opens
 with a comment that says what it does. Settings go in `.env`, made
-by `make env` from `.env.example`. Every app setting is optional.
+by `make env` from `.env.example`. `AKAMAI_API_KEY` is required, unless
+`DEMO_MODE=replay`: `make up` and `make deploy` stop without it. Every
+other app setting is optional.
 `LINODE_TOKEN` lives in the shell.
 
 ## Verify
@@ -82,4 +85,5 @@ cloud account.
 1. `make test`
 2. `npm run test:e2e`
 3. `make lint`
-4. `make up`, then `make check`, then `make down`
+4. `make up`, then `make check`, then `make down`. With no Inference key
+   in `.env`, start it as `DEMO_MODE=replay make up`.

@@ -1,25 +1,14 @@
 #!/usr/bin/env bash
-# Prove what this demo claims about its front door.
+# make check: prove the access key is enforced. Read-only. It runs against
+# the local stack, the node through make tunnel, or the public address.
 #
-#   make check     against the local stack after make up, against the node
-#                  with make tunnel running in another terminal, or against
-#                  the public address when DOMAIN is set
+#   1. The gateway answers, and /livez is the only open route.
+#   2. Without the key, and with a wrong key: 401 on every route.
+#   3. With the key: 200 by header and by cookie. Skipped unless 2 passed, so
+#      the key is never sent to something that is not the gateway.
+#   4. On a node: no other port answers on its public address.
 #
-#   1. the gateway answers, and /livez is the one open route
-#   2. without the key: 401 on every route, with a wrong key too, and the
-#      refusal is the standard gateway's own
-#   3. with the key: 200 as a header and as a cookie. This part runs only
-#      when all of 2 passed. What answers on this address may be some other
-#      program, or a gateway that lets requests through, and the key is not
-#      sent to either
-#   4. on a node: nothing answers on its public address but what the mode
-#      allows
-#
-# The key never goes into an address here. That a key in an address opens
-# nothing is proven by the skill's gateway test, with a key made for the test.
-#
-# Read-only. It creates nothing and costs nothing. Add the demo's own checks
-# at the end, under "the demo".
+# Add the demo's own checks at the end, under "the demo".
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR source=lib.sh
@@ -62,9 +51,9 @@ config_curl() {
 	printf '%s\n' "$line" | "${GATEWAY_CURL[@]}" --config - "$@"
 }
 
-# A localhost response identifies the protocol, but every copy of the skill
-# serves the same response. Send credentials inside this checkout's gateway
-# container or through the private socket its SSH tunnel opened on this port.
+# Every demo's gateway answers the same way on localhost. So the key is sent
+# only inside this checkout's gateway container, or through the socket this
+# checkout's SSH tunnel opened.
 select_private_gateway() {
 	local id owner binding socket ip port="${GATEWAY_PORT:-8443}"
 	local -a docker_cmd
@@ -89,8 +78,7 @@ select_private_gateway() {
 
 # ---- 1. the gateway ---------------------------------------------------------
 
-# /livez is the one open route, so a 200 here with a 401 later is a working
-# gateway, and a failure here is a missing stack or tunnel.
+# /livez is the one open route. A failure here means no stack or no tunnel.
 if ! "${GATEWAY_CURL[@]}" -sf --max-time 5 -o /dev/null "$GATEWAY/livez"; then
 	die "nothing answered $GATEWAY/livez. On a laptop run make up. For a node run make tunnel in another terminal, or set DOMAIN in .env for public mode."
 fi
@@ -114,16 +102,14 @@ wrong_key=not-the-key-not-the-key-not-the-key-0
 expect "$(config_curl "header = \"Authorization: Bearer $wrong_key\"" -s -o /dev/null -w '%{http_code}' --max-time 20 "$GATEWAY$READY_PATH")" 401 "GET $READY_PATH with a wrong key"
 expect "$(config_curl "header = \"Cookie: demo_key=$wrong_key\"" -s -o /dev/null -w '%{http_code}' --max-time 20 "$GATEWAY$READY_PATH")" 401 "GET $READY_PATH with a wrong cookie"
 expect "$(status -X POST "$GATEWAY/_gate/login")" 401 "POST /_gate/login with no key"
-# The gateway's own words. Another program that happens to answer 401 on this
-# port would say something else.
+# The refusal must be the gateway's own text, not another program's 401.
 if [ "$("${GATEWAY_CURL[@]}" -s --max-time 20 "$GATEWAY$READY_PATH" || true)" = '{"detail":"This demo needs its access key."}' ]; then
 	pass "the refusal is the standard gateway's"
 else
 	fail "the refusal is not the standard gateway's. Something else answers at $GATEWAY."
 fi
 
-# Everything above was sent with no key. If any of it failed, what answers
-# here is not a gateway doing its job, and it does not get the key.
+# If any check without the key failed, stop. The key is not sent.
 [ "$failures" = 0 ] \
 	|| die "$failures check(s) failed before the key was used, so the key was not sent. On a laptop run make up. For a node, check that make tunnel is the only thing on that port."
 
@@ -134,17 +120,14 @@ if [ "$(deploy_mode)" = private ]; then
 elif has_state; then
 	host="$(public_host)"
 	IP="$(node_ip)"
-	# A hostname is pinned to the node's address. An address needs no pin: the
-	# request already goes to it.
+	# Pin a hostname to the node's address. An IP address needs no pin.
 	[ "$host" = "$IP" ] || GATEWAY_CURL+=(--resolve "$host:443:$IP")
 fi
 expect "$(status "$GATEWAY$READY_PATH")" 401 "anonymous request on the connection used for credentials"
 [ "$failures" = 0 ] || die "the connection failed its anonymous check, so the key was not sent."
 log "the key opens it"
-# Right after make up the gateway can be up while the app behind it is still
-# starting. A 502 or a 503 is the gateway saying so. Ask again for a while
-# before calling it a failure. By now the gateway is proven, so the key goes
-# to nothing else.
+# Right after make up the app may still be starting, and the gateway answers
+# 502 or 503. Retry for a while before failing.
 ready_code=""
 waited=0
 while true; do
@@ -181,9 +164,9 @@ cookie_line=""
 
 # ---- 4. the node, from outside ----------------------------------------------
 
-# Ports that must never answer on the node's public address: the gateway's
-# internal port, the placeholder app's, and common inference ports. Add the
-# demo's own service ports to PROBE_PORTS.
+# Ports that must not answer on the node's public address: the gateway's
+# internal port, the sample app's, and common inference ports. Add the demo's
+# own service ports to PROBE_PORTS.
 PROBE_PORTS="${PROBE_PORTS:-8443 8080 8000 8001 3000 11434}"
 if has_state; then
 	IP="$(node_ip)"
@@ -209,8 +192,8 @@ if has_state; then
 			esac
 		fi
 	done
-	# The requests above were pinned to the node. A browser is not: it asks
-	# DNS. So for a hostname, ask the nameservers too.
+	# Those requests were pinned to the node. A browser uses DNS, so for a
+	# hostname, ask the nameservers too.
 	if [ "$(deploy_mode)" = public ] && [ "${DOMAIN:-}" != auto ]; then
 		host="$(public_host)"
 		live="$(dns_live_count "$host" "$IP")"
@@ -226,13 +209,16 @@ fi
 
 # ---- the demo ---------------------------------------------------------------
 # AI Pictionary's own check: the health route names the mode the app is in.
-# keyed_curl keeps the key out of argv.
 
 log "the app answers behind the gateway"
 health="$(keyed_curl -s --max-time 20 "$GATEWAY/api/health" || true)"
 case "$health" in
 *'"mode":"live"'*) pass "/api/health says the app is up, in live mode" ;;
-*'"mode":"replay"'*) pass "/api/health says the app is up, in replay mode: recorded matches, no inference calls" ;;
+*'"mode":"replay"'*)
+	pass "/api/health says the app is up, in replay mode: recorded matches, no inference calls"
+	[ "$(setting_value DEMO_MODE)" = replay ] \
+		|| warn "DEMO_MODE in .env is not replay. A live match failed, or the operator panel switched the mode. Check the Inference key: make logs"
+	;;
 *) fail "/api/health did not name a mode. The app is not answering behind the gateway. Try: make logs" ;;
 esac
 health=""

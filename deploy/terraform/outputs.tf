@@ -1,9 +1,7 @@
 output "ip_address" {
   description = "Public IPv4 of the node. The deploy scripts read this."
-  # linode_instance.ip_address is deprecated, and it picks an arbitrary address
-  # when there is more than one. ipv4 is a set. private_ip is false, so there
-  # is exactly one address in it, and one() fails loudly if that ever stops
-  # being true instead of handing back the wrong address.
+  # ipv4 is a set with exactly one address, because private_ip is false.
+  # one() fails if that ever changes. ip_address is deprecated.
   value = one(linode_instance.node.ipv4)
 }
 

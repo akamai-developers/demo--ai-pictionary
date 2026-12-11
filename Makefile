@@ -1,28 +1,19 @@
-# AI Pictionary. The same targets as every Akamai Cloud demo.
-#
-# On your own machine: make up, make check, make down.
-# On Akamai Cloud: make deploy, make tunnel, make check, make destroy.
-#
-# `make help` prints the targets in the groups below. "On your own machine"
-# needs no cloud account. "On Akamai Cloud" makes a node that bills by the
-# hour until make destroy.
+# AI Pictionary. The same targets as every Akamai Cloud demo. `make help`
+# lists them.
+# Your own machine: make up, make check, make down.
+# Akamai Cloud: make deploy, make tunnel, make check, make destroy.
 
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 
-# The docker command. Plain docker unless you say otherwise. Where this user
-# cannot reach the Docker socket without sudo, run make with
-# DOCKER="sudo docker", on make up, make check and make down alike. Compose
-# then reads GATEWAY_PORT from .env only, because sudo drops what the shell
-# set. DOCKER="sudo -E docker" keeps it.
+# The docker command. If Docker needs sudo here, run make with
+# DOCKER="sudo -E docker". -E keeps GATEWAY_PORT in the environment.
 DOCKER ?= docker
-# One compose file, named. Left to itself, compose also loads a
-# docker-compose.override.yml when one is lying there, and that file could
-# give the app a port of its own.
+# Name the compose file, so compose does not also load a
+# docker-compose.override.yml.
 COMPOSE := $(DOCKER) compose -f docker-compose.yml
 
-# The gateway's port on this machine: the environment's GATEWAY_PORT, else the
-# one in .env, else 8443. The local stack binds it on 127.0.0.1.
+# The gateway's port: GATEWAY_PORT from the environment, else .env, else 8443.
 GATEWAY_PORT ?= $(or $(shell sed -n 's/^GATEWAY_PORT=//p' .env 2>/dev/null | tail -n 1),8443)
 export DOCKER GATEWAY_PORT
 
@@ -50,7 +41,8 @@ env: ## Create .env if it is missing, with a new DEMO_API_KEY
 key: ## Print the access key, to paste into the key page
 	@$(SCRIPTS)/key.sh
 
-up: env ## Build and start the app behind the gateway on localhost:GATEWAY_PORT
+up: ## Build and start the app behind the gateway on localhost:GATEWAY_PORT
+	@$(SCRIPTS)/env.sh --require
 	$(COMPOSE) up -d --build
 	@# The Caddyfile is a bind mount, and up does not recreate the gateway
 	@# when only the file changed. Caddy reads it at start.

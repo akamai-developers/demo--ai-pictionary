@@ -47,6 +47,8 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
+import json
 import os
 import re
 import shutil
@@ -238,6 +240,67 @@ def tree_digest(root: Path) -> str:
         else:
             raise ValueError(f"unexpected file type in stage: {rel(root, path)}")
     return digest.hexdigest()
+
+
+def unknown(value) -> bool:
+    """Terraform marks unknown leaves with true, including inside collections."""
+    if isinstance(value, dict):
+        value = value.values()
+    elif not isinstance(value, list):
+        return value is True
+    return any(unknown(item) for item in value)
+
+
+def check_deploy_plan(plan: dict, mode: str, admin_cidrs: str, region: str, instance_type: str) -> str:
+    """Compare effective values with the deployment the operator is approving."""
+    if mode not in {"private", "public"} or plan["format_version"].split(".")[0] != "1":
+        return "unrecognized deployment mode or Terraform plan format"
+    changes = {r["address"]: r["change"] for r in plan["resource_changes"]}
+    node = changes["linode_instance.node"]["after"]
+    change = changes["linode_firewall.node"]
+    firewall = change["after"]
+    if node["region"] != region or node["type"] != instance_type:
+        return "the instance region or plan differs from the one priced for this deploy"
+    if node["interface_generation"] != "legacy_config":
+        return "the instance requires a node-wide firewall"
+    if node.get("firewall_id") is None:
+        # A new firewall has no ID yet. Terraform records the dependency in
+        # its configuration. The source check also requires a direct reference.
+        configs = plan["configuration"]["root_module"]["resources"]
+        instance = next(r for r in configs if r["address"] == "linode_instance.node")
+        refs = instance["expressions"]["firewall_id"]["references"]
+        if (changes["linode_instance.node"].get("after_unknown", {}).get("firewall_id") is not True
+                or "linode_firewall.node.id" not in refs):
+            return "the instance is missing its planned firewall attachment"
+    elif str(node["firewall_id"]) != str(firewall.get("id")):
+        return "the instance is attached to a different firewall"
+    if firewall.get("disabled") is not False or firewall.get("inbound_policy") != "DROP":
+        return "the firewall must be enabled and drop inbound traffic by default"
+
+    pending = change.get("after_unknown", {}).get("inbound", [])
+    fields = ("action", "protocol", "ports", "ipv4", "ipv6")
+    if pending is True or any(any(unknown(rule.get(field)) for field in fields) for rule in pending):
+        return "an inbound rule has security settings that are unknown until apply"
+    admins = set(ipaddress.collapse_addresses(ipaddress.IPv4Network(c, strict=False) for c in admin_cidrs.split(",")))
+    if any(block.prefixlen == 0 for block in admins):
+        return "the combined SSH allowlist covers the whole internet"
+    expected = {"22": admins}
+    if mode == "public":
+        for port in ("80", "443"):
+            expected[port] = {ipaddress.IPv4Network(WORLD_V4)}
+    actual = {}
+    for rule in firewall["inbound"]:
+        if rule["action"] == "DROP":
+            continue
+        if rule["action"] != "ACCEPT" or rule["protocol"] != "TCP" or rule.get("ipv6") or not rule["ipv4"]:
+            return "the firewall allows traffic outside this deployment's IPv4 TCP rules"
+        networks = {ipaddress.IPv4Network(c, strict=False) for c in rule["ipv4"]}
+        for port in rule["ports"].split(","):
+            actual.setdefault(port.strip(), set()).update(networks)
+    actual = {port: set(ipaddress.collapse_addresses(blocks)) for port, blocks in actual.items()}
+    if actual != expected:
+        return "the planned inbound ports or source addresses differ from the selected mode and SSH allowlist"
+    return ""
 
 
 def skipped(root: Path, path: Path, also_not_deployed: bool = False) -> bool:
@@ -882,7 +945,18 @@ def main() -> int:
     parser.add_argument("--copy-to", type=Path, metavar="DIR", help="copy the files make deploy may send to the node into DIR, which must be empty or absent, and check nothing")
     parser.add_argument("--staged", action="store_true", help="the directory is a stage --copy-to made: read every file in it, without asking git")
     parser.add_argument("--digest", action="store_true", help="print one hash of everything in the directory, and check nothing")
+    parser.add_argument("--check-plan", nargs=4, metavar=("MODE", "ADMIN_CIDRS", "REGION", "TYPE"),
+                        help="check effective firewall and instance settings in terraform show -json on stdin")
     args = parser.parse_args()
+    if args.check_plan:
+        try:
+            problem = check_deploy_plan(json.load(sys.stdin), *args.check_plan)
+        except (ValueError, KeyError, TypeError, AttributeError, StopIteration):
+            problem = "missing or unreadable firewall or instance settings in the saved plan"
+        if problem:
+            print(f"safety: {problem}", file=sys.stderr)
+            return 1
+        return 0
     root = args.root
     if not root.is_dir():
         print(f"safety: {root} is not a directory", file=sys.stderr)
