@@ -1,9 +1,10 @@
 # AI Pictionary
 
-AI Pictionary is a demo for Akamai Inference. Two open-weight models
-draw the same prompt as SVG, side by side, with their names hidden. A vision
-model guesses each drawing, you pick the winner, and an Elo leaderboard
-updates. It runs on your own machine, or on one Akamai Cloud instance.
+AI Pictionary is a demo for Akamai Inference. It is a blind evaluation of
+open-weight models. Two models draw the same prompt as SVG, side by side,
+with their names hidden. A vision model guesses each drawing, you pick the
+winner, and a leaderboard ranks the models. It runs on your own machine, or
+on one Akamai Cloud instance.
 
 **$300 in free credit for Akamai Cloud.** [Sign up here](https://login.linode.com/signup?promo=akm-dev-git-300-72326-P153).
 
@@ -151,5 +152,5 @@ guard.
 
 - In [docs/](docs/): `how-it-works.md`, `calibration.md` for the models,
   and `troubleshooting.md`.
-- [Recorded demo](docs/media/demo.mp4): a complete round.
+- [Recorded demo](docs/media/demo.mp4).
 - License: Apache 2.0. The bundled fonts keep the SIL Open Font License.

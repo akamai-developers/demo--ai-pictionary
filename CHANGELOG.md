@@ -171,6 +171,10 @@ that checks one access key. The app is licensed under the Apache License
   again with current models, and the README's video, GIF and hero image
   were made again from one of them.
 - The word "super" alone is no longer hidden as part of a model name.
+- Five visitors can wait in line behind the gateway, up from two. The line
+  holds 6 prompts, up from 5.
+- The README's first paragraph says what the demo is: a blind evaluation of
+  open-weight models.
 - The README follows the Akamai Cloud demo standard: under 1,000 words, in
   the order Architecture, Prerequisites, Run it locally, Deploy to Akamai
   Cloud, Use it, Tear down, Security and limits, Resources. The credit line

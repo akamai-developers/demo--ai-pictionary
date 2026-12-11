@@ -72,7 +72,7 @@ it there: press Ctrl+K, click the mode that is already on, enter the token
 when the panel asks, and press Save.
 
 **The log says an address is at the limit of 100 event streams, 100
-voters, or 2 prompts in line.** In Docker every request comes from one
+voters, or 5 prompts in line.** In Docker every request comes from one
 address. Raise `perAddressMax` or `queuePerAddress` in `config/arena.ts`.
 
 **The log says client addresses are not known.** The build is from before

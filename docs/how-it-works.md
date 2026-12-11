@@ -67,8 +67,8 @@ Rules:
 - Nothing names a model before the reveal: not the events, not the text in
   a drawing, not the judge's guess. A test plays whole matches, live and
   replay, and checks every event.
-- A prompt picked during a match waits in line. The line holds 5 prompts,
-  one per device. A pick during an attract match replaces it at once.
+- A prompt picked during a match waits in line. The line holds 6 prompts,
+  one per device, and 5 from one network address. A pick during an attract match replaces it at once.
 - A touch on the booth screen (a `wake` command) stops an attract match and
   opens the picker.
 - Attract matches loop with a 5 second rest while nobody plays. They run

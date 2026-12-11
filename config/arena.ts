@@ -45,7 +45,7 @@ export type ArenaTimings = { [K in keyof typeof ARENA_TIMINGS]: number };
 
 export const ARENA_RULES = {
   /** Prompts waiting to run. One per device. */
-  queueMax: 5,
+  queueMax: 6,
   /** One command per device per this many milliseconds. `wake` is not limited. */
   commandIntervalMs: 1_000,
   /** Operator custom prompts are cut to this length and rendered as text only. */
@@ -75,8 +75,12 @@ export const ARENA_RULES = {
    * purpose: in Docker every request comes from one address.
    */
   perAddressMax: 100,
-  /** Prompts one address may have waiting in line. */
-  queuePerAddress: 2,
+  /**
+   * Prompts one address may have waiting in line. Behind the gateway every
+   * visitor comes from one address, so this is how many of them can wait.
+   * One below `queueMax`, so one address cannot fill the line.
+   */
+  queuePerAddress: 5,
   /**
    * Event streams kept for this machine's own browser on top of
    * `maxClients`, so the booth screen can always reconnect, however many

@@ -373,7 +373,7 @@ describe("command endpoint", () => {
   });
 
   describe("limits per address", () => {
-    it("one address holds two places in line, whatever device ids it sends", async () => {
+    it("one address cannot fill the line, whatever device ids it sends", async () => {
       const { arena } = await setup({ replays: [A_WINS] });
       const pick = (deviceId: string, client: Client) =>
         handleCommandRequest(arena, post({ type: "pick", deviceId, cardId: "fox-headphones" }), access({ client }));
