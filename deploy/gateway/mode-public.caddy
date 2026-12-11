@@ -1,0 +1,5 @@
+# Public mode. A request on the HTTPS port that names any other host is
+# refused. Without this block Caddy answers it with an empty 200.
+:443 {
+	respond 421
+}

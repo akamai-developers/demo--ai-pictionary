@@ -97,6 +97,12 @@ for path in "$READY_PATH" /a-path-that-does-not-exist /_gate/key.html /Caddyfile
 	expect "$(status "$GATEWAY$path")" 401 "GET $path with no key"
 done
 expect "$(status -H 'Accept: text/html' "$GATEWAY$READY_PATH")" 401 "GET $READY_PATH as a browser with no key (the key page)"
+# A request that names another host. The local stack and the tunnel serve one
+# site under every name, so it gets the usual 401. A public node refuses it
+# before the site, with 421.
+other_host=401
+[ "$(deploy_mode)" != public ] || other_host=421
+expect "$(status -H 'Host: other-host.invalid' "$GATEWAY$READY_PATH")" "$other_host" "GET $READY_PATH under another host name, with no key"
 wrong_key=not-the-key-not-the-key-not-the-key-0
 [ "$wrong_key" != "$DEMO_API_KEY" ] || wrong_key=not-the-key-not-the-key-not-the-key-1
 expect "$(config_curl "header = \"Authorization: Bearer $wrong_key\"" -s -o /dev/null -w '%{http_code}' --max-time 20 "$GATEWAY$READY_PATH")" 401 "GET $READY_PATH with a wrong key"

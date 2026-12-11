@@ -14,6 +14,8 @@ services:
       # ip when the site is the node's address, otherwise default. make deploy
       # writes TLS_MODE into the node's .env.
       CADDY_TLS_MODE: ${TLS_MODE:-default}
+      # Loads deploy/gateway/mode-public.caddy.
+      CADDY_MODE: public
     # !override replaces the port list in docker-compose.yml.
     ports: !override
       - "80:80" # public-ok: the certificate check and the redirect to HTTPS

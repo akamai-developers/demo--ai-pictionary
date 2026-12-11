@@ -189,3 +189,6 @@
 		respond `{"detail":"This demo needs its access key."}` 401
 	}
 }
+
+# mode-public.caddy refuses any other host name on the HTTPS port.
+import mode-{$CADDY_MODE:private}.caddy
