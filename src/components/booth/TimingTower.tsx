@@ -96,7 +96,8 @@ function TowerRow({ row, mark, compact }: { row: LeaderboardRow; mark: RowMark |
 }
 
 /**
- * The leaderboard, styled as a timing tower. 11 rows, current event only.
+ * The leaderboard, styled as a timing tower. One row per model that can
+ * play, current event only.
  * At a reveal, the two models that played light up, and after a live
  * match the rows glide to their new places with each rating change.
  */

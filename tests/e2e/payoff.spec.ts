@@ -138,7 +138,7 @@ test("after a rated result the leaderboard rows move and show the rating change"
   const order = await boardOrder(page);
   const reveal = await scene(request, { action: "freeze", replayId: "giraffe-balloon", phase: "reveal", atMs: 500, votes: { a: 0, b: 3 }, board: "shift" });
   await showing(page, reveal);
-  const winnerId = "qwen3-8-27b";
+  const winnerId = "gemma-4-26b-a4b-it";
   const row = page.locator(`[data-testid="leaderboard-row"][data-model="${winnerId}"]`);
   await expect(row).toHaveAttribute("data-mark", "won");
   await expect(row.getByTestId("rating-delta")).toHaveText(/^\+\d/);

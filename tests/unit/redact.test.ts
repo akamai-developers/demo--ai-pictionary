@@ -33,6 +33,10 @@ describe("blindRedactor", () => {
     expectGone("deepseek-v4-pro");
     expectGone("DeepSeek V4.1 Flash here");
     expectGone("nvidia/Nemotron-3-Ultra");
+    expectGone("nvidia/Nemotron-3.5-Super-VL");
+    expectGone("I am Nemotron Super, a VL model");
+    expectGone("deepseek-v4.1-flash-1017");
+    expectGone("DeepSeek V4.1 Flash (1017) here");
     expectGone("gpt-oss:120b");
     expectGone("GPT-4o");
     expectGone("kimi-k3");
@@ -134,7 +138,7 @@ describe("blindRedactor", () => {
       "the googly eyes",
       "a deep sea diver seeks treasure",
       "an open air concert",
-      "a pro at drawing, ultra bright, a flash of light",
+      "a pro at drawing, ultra bright, a flash of light, a super big sun",
       "it is 3 circles and 12 lines",
       "A llama typing on a laptop",
     ]) {

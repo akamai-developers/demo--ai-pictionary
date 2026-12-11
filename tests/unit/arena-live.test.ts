@@ -173,7 +173,7 @@ describe("live failures", () => {
 
     await runMatches(clock, booth);
     expect(booth.of("reveal")).toHaveLength(1);
-    expect(booth.of("reveal")[0].a.modelId).toBe("deepseek-v4-pro-0813");
+    expect(booth.of("reveal")[0].a.modelId).toBe("nvidia-nemotron-3.5-super-vl");
   });
 
   it("goes straight to a recording on HTTP 429, without a retry", async () => {

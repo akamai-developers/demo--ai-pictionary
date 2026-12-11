@@ -32,7 +32,7 @@ test("the event stream starts with a snapshot, and a pick plays a recorded match
   const [snapshot] = await received(page);
   const state = snapshot.state as { mode: string; eventName: string; leaderboard: unknown[]; gallery: unknown[] };
   expect(state).toMatchObject({ mode: "replay", eventName: "e2e" });
-  expect(state.leaderboard).toHaveLength(11);
+  expect(state.leaderboard).toHaveLength(10);
   expect(state.gallery.length).toBeGreaterThan(0);
 
   const res = await request.post("/api/arena/command", { data: { type: "pick", deviceId: "e2e-booth-0001", cardId: "fox-headphones" } });
@@ -63,7 +63,7 @@ test("the command endpoint validates what it is sent", async ({ request }) => {
 test("the leaderboard, match list, match, and drawing PNGs are served", async ({ request }) => {
   const board = await (await request.get("/api/leaderboard")).json();
   expect(board.event).toBe("e2e");
-  expect(board.rows).toHaveLength(11);
+  expect(board.rows).toHaveLength(10);
   expect(board.rows[0].rank).toBe(1);
 
   const list = await (await request.get("/api/matches?limit=3")).json();

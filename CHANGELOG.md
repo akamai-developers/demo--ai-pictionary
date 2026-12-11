@@ -162,6 +162,15 @@ that checks one access key. The app is licensed under the Apache License
 
 ### Changed
 
+- The model catalog matches the endpoint's list of 2026-12-11: 10 drawing
+  models. Added `deepseek-v4.1-flash-1017` and
+  `nvidia-nemotron-3.5-super-vl`. Removed `deepseek-v4-flash-0731`,
+  `deepseek-v4-pro-0813` and `nvidia-nemotron-3-ultra`, which the endpoint
+  no longer lists.
+- The seven recorded matches that showed a removed model were recorded
+  again with current models, and the README's video, GIF and hero image
+  were made again from one of them.
+- The word "super" alone is no longer hidden as part of a model name.
 - The README follows the Akamai Cloud demo standard: under 1,000 words, in
   the order Architecture, Prerequisites, Run it locally, Deploy to Akamai
   Cloud, Use it, Tear down, Security and limits, Resources. The credit line

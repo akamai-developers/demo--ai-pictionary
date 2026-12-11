@@ -224,7 +224,7 @@ describe("runSide", () => {
   });
 
   it("keeps a name whole when it arrives in pieces, however the pieces fall", async () => {
-    const names = ["Kimi K3", "GPT-OSS 120B", "DeepSeek V4 Pro", "Qwen 3.8 27B", "glm-5.3-flash", "deepseek-v4-flash-0731", "Moonshot AI"];
+    const names = ["Kimi K3", "GPT-OSS 120B", "DeepSeek V4 Pro", "Qwen 3.8 27B", "glm-5.3-flash", "deepseek-v4.1-flash-1017", "Nemotron 3.5 Super VL", "Moonshot AI"];
     for (const name of names) {
       // One character at a time at token speed, and in two pieces a batch apart, cut at every position.
       const sentence = `Let me plan this drawing carefully. I am ${name}, and I will draw a large sun now.`;

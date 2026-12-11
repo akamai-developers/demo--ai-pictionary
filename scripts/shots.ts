@@ -96,7 +96,7 @@ const SCENES: Scene[] = [
     cleanup: (page) => page.getByRole("tab", { name: "Arena", exact: true }).click(),
   },
   { name: "countdown", request: { action: "freeze", replayId: "taj-mahal", phase: "countdown", atMs: 500 }, small: true },
-  { name: "landmark", request: { action: "freeze", replayId: "taj-mahal", phase: "draw", atMs: 12_000 }, small: true },
+  { name: "landmark", request: { action: "freeze", replayId: "taj-mahal", phase: "draw", atMs: 9_000 }, small: true },
   {
     name: "pick-remix",
     // The remix builder shows in live mode only. Live needs a key: the shots server has a fake one, and the scene makes no API calls.
@@ -115,9 +115,9 @@ const SCENES: Scene[] = [
   },
   { name: "draw-start", request: { action: "freeze", replayId: "trex-ramen", phase: "draw", atMs: 520 } },
   { name: "draw-thinking", request: { action: "freeze", replayId: "fox-headphones", phase: "draw", atMs: 3_000, dnf: "b" } },
-  { name: "draw-early", request: { action: "freeze", replayId: "pelican-bicycle", phase: "draw", atMs: 4_000 } },
-  { name: "draw-mid", request: { action: "freeze", replayId: "astronaut-dog", phase: "draw", atMs: 9_000 }, small: true },
-  { name: "draw-one-done", request: { action: "freeze", replayId: "giraffe-balloon", phase: "draw", atMs: 16_000 } },
+  { name: "draw-early", request: { action: "freeze", replayId: "pelican-bicycle", phase: "draw", atMs: 2_000 } },
+  { name: "draw-mid", request: { action: "freeze", replayId: "astronaut-dog", phase: "draw", atMs: 5_000 }, small: true },
+  { name: "draw-one-done", request: { action: "freeze", replayId: "giraffe-balloon", phase: "draw", atMs: 11_600 } },
   { name: "draw-dnf", request: { action: "freeze", replayId: "giraffe-balloon", phase: "draw", atMs: 10_000, dnf: "a" } },
   {
     name: "draw-queue",
@@ -146,7 +146,7 @@ const SCENES: Scene[] = [
   { name: "attract-vote", request: { action: "freeze", replayId: "whale-city", phase: "vote", atMs: 2_000, attract: true }, settleMs: 2_200 },
   {
     name: "operator",
-    request: { action: "freeze", replayId: "astronaut-dog", phase: "draw", atMs: 9_000 },
+    request: { action: "freeze", replayId: "astronaut-dog", phase: "draw", atMs: 5_000 },
     prepare: async (page) => {
       await page.keyboard.press("Control+k");
       await page.getByTestId("operator").waitFor();

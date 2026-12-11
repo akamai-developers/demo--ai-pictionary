@@ -15,10 +15,10 @@ import { stripBadChars, stripInvisible } from "./values";
 export const REDACTED_TEXT = "???";
 
 /** Words too generic to give a model away on their own. Written after a name, they are part of it. */
-const GENERIC = new Set(["flash", "pro", "ultra", "embedding", "it", "ai"]);
+const GENERIC = new Set(["flash", "pro", "ultra", "super", "embedding", "it", "ai"]);
 
 /** Tier and edition words that follow a family name: "DeepSeek V4 Pro", "gpt-oss", "gemma-4-26b-it". */
-const EDITION_WORDS = ["flash", "pro", "ultra", "oss", "turbo", "mini", "max", "plus", "lite", "instruct", "embedding", "it"];
+const EDITION_WORDS = ["flash", "pro", "ultra", "super", "vl", "oss", "turbo", "mini", "max", "plus", "lite", "instruct", "embedding", "it"];
 
 /**
  * What else a maker or a family is called. "I am ChatGPT" or "made by

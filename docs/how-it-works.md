@@ -20,7 +20,7 @@ Per-model settings and the judge threshold are in
 
 ## A match, step by step
 
-1. **Draw.** Two different models, dealt from a shuffled roster of 11,
+1. **Draw.** Two different models, dealt from a shuffled roster of 10,
    get the same system prompt and the player's prompt as two streaming
    requests at once. Reasoning text streams in `delta.reasoning` and the
    drawing in `delta.content`. The side runner in

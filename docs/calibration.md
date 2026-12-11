@@ -3,6 +3,9 @@
 The settings that keep each model drawing inside the time budget, and the
 judge's MATCH threshold. All numbers come from the live endpoint
 (`https://api.akamai-inference.com/v1`, vLLM) on 2026-11-24 and 2026-11-25.
+The catalog changed on 2026-12-11: the tables below still show the three
+models the endpoint has since removed, and the two added that day have their
+own table under Final settings.
 Re-run the scripts when the endpoint, the models, or the draw prompt change:
 
 ```bash
@@ -15,8 +18,8 @@ All three need `AKAMAI_API_KEY` in `.env`.
 
 ## The models
 
-`config/models.ts` is the only file that holds model IDs. It lists 12
-models: 11 draw, `gemma-4-26b-a4b-it` also judges, and `qwen3-embedding-8b`
+`config/models.ts` is the only file that holds model IDs. It lists 11
+models: 10 draw, `gemma-4-26b-a4b-it` also judges, and `qwen3-embedding-8b`
 scores the judge's guess against the prompt.
 
 To add a model, add an entry with its exact ID from `GET /models` on the
@@ -167,6 +170,22 @@ drawings were the weakest in the catalog at either budget.
 `npm run smoke:live` passed after these settings: `qwen3-5-9b` against
 `glm-5.3` on "A bear fishing from a canoe", both drawings done, both judged,
 draw phase 18.8 s, judge and score 1.0 s.
+
+### Models added on 2026-12-11
+
+The endpoint's model list gained two models and no longer has
+`deepseek-v4-flash-0731`, `deepseek-v4-pro-0813` or
+`nvidia-nemotron-3-ultra`. The two new ones, same three prompts, draw
+prompt version 2:
+
+| Model | Request settings | Drawn | Median total | Max total | Median TTFT | Median first stroke | Median tokens | Median tok/s | How it ended |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| nvidia-nemotron-3.5-super-vl | default, 4096 | 3/3 | 6.4s | 6.7s | 0.4s | 0.9s | 3,834 | 677 | complete 2, finished 1 |
+| deepseek-v4.1-flash-1017 | `thinking: false`, 4096 | 3/3 | 15.2s | 16.2s | 3.5s | 5.0s | 2,157 | 183 | complete 3 |
+
+The seven recordings in `replays/` that showed a removed model were
+recorded again the same day with `npm run record`, and the pelican match
+once more for a better pair of drawings.
 
 ## The draw prompt
 

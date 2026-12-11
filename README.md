@@ -11,7 +11,7 @@ updates. It runs on your own machine, or on one Akamai Cloud instance.
 
 | | |
 | :--- | :--- |
-| **Akamai Cloud products** | Akamai Inference: 11 drawing models, a vision model, an embedding model. Deployed: one Linode instance and a Cloud Firewall |
+| **Akamai Cloud products** | Akamai Inference: 10 drawing models, a vision model, an embedding model. Deployed: one Linode instance and a Cloud Firewall |
 | **Stack** | Next.js 16, React 19, SQLite, Caddy, Docker Compose, Terraform |
 | **Run it locally** | Docker on your own machine, and an Akamai Inference API key |
 | **Deploy time** | About 7 minutes, measured 2026-12-11 |
@@ -151,5 +151,5 @@ guard.
 
 - In [docs/](docs/): `how-it-works.md`, `calibration.md` for the models,
   and `troubleshooting.md`.
-- [Recorded demo](docs/media/demo.mp4): a complete Taj Mahal round.
+- [Recorded demo](docs/media/demo.mp4): a complete round.
 - License: Apache 2.0. The bundled fonts keep the SIL Open Font License.

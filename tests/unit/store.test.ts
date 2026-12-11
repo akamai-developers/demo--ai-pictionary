@@ -342,8 +342,8 @@ describe("standings and leaderboard", () => {
 
   it("starts every ranked model at the initial rating", () => {
     const rows = leaderboardRows(memory().standings("empty", ids));
-    expect(rows).toHaveLength(11);
-    expect(rows.map((row) => row.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(rows).toHaveLength(10);
+    expect(rows.map((row) => row.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(rows.every((row) => row.rating === ELO.initial && row.matches === 0)).toBe(true);
     expect(rows.every((row) => row.avgTtftMs === null && row.avgTokensPerSec === null)).toBe(true);
     // Ties keep catalog order.
@@ -420,7 +420,7 @@ describe("standings and leaderboard", () => {
     const store = memory();
     store.insertMatch(match({ modelA: "retired-model", modelB: "kimi-k3", winner: "a" }));
     const rows = leaderboardRows(store.standings("test-event", ids));
-    expect(rows).toHaveLength(11);
+    expect(rows).toHaveLength(10);
     expect(rows.some((row) => row.modelId === "retired-model")).toBe(false);
     expect(rows[rows.length - 1].modelId).toBe("kimi-k3");
   });

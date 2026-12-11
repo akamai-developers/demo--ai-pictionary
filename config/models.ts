@@ -40,9 +40,9 @@ const NO_THINKING_QWEN_GLM = { chat_template_kwargs: { enable_thinking: false } 
 
 export const AKAMAI_MODELS: readonly AkamaiModel[] = [
   // Fast / Flash tier
-  { id: "deepseek-v4-flash-0731", name: "DeepSeek V4 Flash", provider: "DeepSeek", tier: "fast", capabilities: ["draw"], accentColor: "#3B82F6", enabled: true,
-    request: { maxTokens: 3000, extraBody: NO_THINKING } },
   { id: "deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", provider: "DeepSeek", tier: "fast", capabilities: ["draw"], accentColor: "#60A5FA", enabled: true,
+    request: { extraBody: NO_THINKING } },
+  { id: "deepseek-v4.1-flash-1017", name: "DeepSeek V4.1 (1017)", provider: "DeepSeek", tier: "fast", capabilities: ["draw"], accentColor: "#3B82F6", enabled: true,
     request: { extraBody: NO_THINKING } },
   { id: "glm-5.3-flash", name: "GLM-5.3 Flash", provider: "Z.ai", tier: "fast", capabilities: ["draw"], accentColor: "#14B8A6", enabled: true,
     request: { extraBody: NO_THINKING_QWEN_GLM } },
@@ -56,16 +56,13 @@ export const AKAMAI_MODELS: readonly AkamaiModel[] = [
     request: { maxTokens: 900, extraBody: NO_THINKING_QWEN_GLM } },
   { id: "glm-5.3", name: "GLM-5.3", provider: "Z.ai", tier: "balanced", capabilities: ["draw"], accentColor: "#2DD4BF", enabled: true,
     request: { maxTokens: 3000, extraBody: NO_THINKING_QWEN_GLM } },
+  { id: "nvidia-nemotron-3.5-super-vl", name: "Nemotron 3.5 Super VL", provider: "NVIDIA", tier: "balanced", capabilities: ["draw"], accentColor: "#76B900", enabled: true },
 
   // Heavy / Reasoning tier
-  { id: "deepseek-v4-pro-0813", name: "DeepSeek V4 Pro", provider: "DeepSeek", tier: "heavy", capabilities: ["draw"], accentColor: "#2563EB", enabled: true,
-    request: { maxTokens: 2600, extraBody: NO_THINKING } },
   { id: "gpt-oss-120b", name: "GPT-OSS 120B", provider: "OpenAI", tier: "heavy", capabilities: ["draw"], accentColor: "#10B981", parameterSize: "120B", enabled: true,
     request: { extraBody: { reasoning_effort: "low" } } },
   { id: "kimi-k3", name: "Kimi K3", provider: "Moonshot AI", tier: "heavy", capabilities: ["draw"], accentColor: "#F59E0B", enabled: true,
     request: { maxTokens: 2000, extraBody: NO_THINKING } },
-  { id: "nvidia-nemotron-3-ultra", name: "Nemotron 3 Ultra", provider: "NVIDIA", tier: "heavy", capabilities: ["draw"], accentColor: "#76B900", enabled: true,
-    request: { maxTokens: 5000 } },
 
   // Embeddings (semantic match scoring). Never draws.
   { id: "qwen3-embedding-8b", name: "Qwen 3 Embedding 8B", provider: "Qwen", tier: "embedding", capabilities: ["embedding"], accentColor: "#EC4899", parameterSize: "8B", enabled: true },

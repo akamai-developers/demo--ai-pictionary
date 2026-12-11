@@ -42,7 +42,7 @@ test("every region shows in pick and in a match, with no console errors and no o
   await showing(page, pick);
   for (const id of [...FRAME, "picker"]) await expect(page.getByTestId(id), id).toBeVisible();
   await expect(page.getByTestId("prompt-card")).toHaveCount(6);
-  await expect(page.getByTestId("leaderboard-row")).toHaveCount(11);
+  await expect(page.getByTestId("leaderboard-row")).toHaveCount(10);
   await expect(page.getByTestId("status-dot")).toHaveAttribute("data-mode", "replay");
   await expect(page.getByTestId("status-dot")).toHaveText("Replay");
   await expect(page.getByTestId("status-dot")).toHaveAttribute("aria-label", "Replay");
@@ -156,9 +156,9 @@ test("visitors can explore the architecture while the booth match continues", as
   await expect(page.getByRole("heading", { name: "How a match works" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "System map" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Recorded drawing by/ })).toHaveCount(2);
-  await page.getByText("Drawing models (11)").click();
+  await page.getByText("Drawing models (10)").click();
   await expect(page.getByRole("tabpanel", { name: "Architecture" }).getByText("Qwen 3.5 9B")).toBeVisible();
-  await page.getByText("Drawing models (11)").click();
+  await page.getByText("Drawing models (10)").click();
   await page.getByText("Tools & test harness").click();
   await expect(page.getByText(/Playwright drives/)).toBeVisible();
   await expect(page.getByTestId("stage")).toBeHidden();

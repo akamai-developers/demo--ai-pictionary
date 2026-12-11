@@ -8,31 +8,30 @@ import {
   rankedModels,
 } from "@config/models";
 
-// The IDs verified against GET /models on 2026-11-24. They must not drift.
+// The IDs verified against GET /models on 2026-12-11. They must not drift.
 const EXPECTED_IDS = [
-  "deepseek-v4-flash-0731",
   "deepseek-v4.1-flash",
+  "deepseek-v4.1-flash-1017",
   "glm-5.3-flash",
   "qwen3-5-9b",
   "gemma-4-26b-a4b-it",
   "qwen3-8-27b",
   "glm-5.3",
-  "deepseek-v4-pro-0813",
+  "nvidia-nemotron-3.5-super-vl",
   "gpt-oss-120b",
   "kimi-k3",
-  "nvidia-nemotron-3-ultra",
   "qwen3-embedding-8b",
 ];
 
 describe("model catalog", () => {
-  it("holds exactly the 12 verified IDs, in order, with no duplicates", () => {
+  it("holds exactly the 11 verified IDs, in order, with no duplicates", () => {
     expect(AKAMAI_MODELS.map((m) => m.id)).toEqual(EXPECTED_IDS);
-    expect(new Set(AKAMAI_MODELS.map((m) => m.id)).size).toBe(12);
+    expect(new Set(AKAMAI_MODELS.map((m) => m.id)).size).toBe(11);
   });
 
-  it("has 11 drawing models and ranks 11", () => {
-    expect(drawModels()).toHaveLength(11);
-    expect(rankedModels()).toHaveLength(11);
+  it("has 10 drawing models and ranks 10", () => {
+    expect(drawModels()).toHaveLength(10);
+    expect(rankedModels()).toHaveLength(10);
     expect(drawModels().map((m) => m.id)).not.toContain(EMBEDDING_SCORER_MODEL_ID);
   });
 

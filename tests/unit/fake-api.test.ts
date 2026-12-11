@@ -168,7 +168,7 @@ describe("judge, scorer, and models through the real SDK", () => {
     faults({ models: fault });
     await expect(listModelIds(client, signal())).rejects.toBeDefined();
     faults();
-    expect((await listModelIds(client, signal())).length).toBeGreaterThan(11);
+    expect((await listModelIds(client, signal())).length).toBeGreaterThan(10);
   });
 
   it("refuses a request without a key, like the real endpoint", async () => {
